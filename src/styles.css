@@ -214,11 +214,9 @@ blockquote p + p {
   width: min(100% + 2 * var(--margen), calc(var(--tope) * var(--r)));
   justify-self: center;
 }
+/* Va de borde a borde: la ficha vuelve al margen de la página. */
 .tinta__selva figcaption {
-  position: absolute;
-  right: var(--margen);
-  bottom: calc(100% + 0.4rem);
-  margin: 0;
+  padding-left: var(--margen);
 }
 
 /* ───────── Color ───────── */
