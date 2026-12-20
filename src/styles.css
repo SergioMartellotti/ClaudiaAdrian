@@ -192,16 +192,18 @@ blockquote {
 blockquote p + p {
   margin-top: 0.8em;
 }
+.tinta__nido,
+.tinta__perfil {
+  grid-row: 3;
+  align-self: start;
+  margin-top: clamp(3rem, 7vw, 8rem); /* los dos bocetos, lado a lado y a la misma altura */
+}
 .tinta__nido {
   grid-column: 8 / 13;
-  grid-row: 3;
   justify-self: end;
-  margin-top: clamp(2rem, 4vw, 4rem);
 }
 .tinta__perfil {
   grid-column: 2 / 6;
-  grid-row: 3;
-  margin-top: clamp(4rem, min(17vw, 24svh), 18rem);
 }
 .tinta__selva {
   grid-column: 1 / -1;
@@ -438,7 +440,8 @@ blockquote p + p {
   padding: clamp(5rem, 11vw, 11rem) var(--margen) clamp(2rem, 4vw, 4rem);
 }
 .contacto__obra {
-  grid-column: 1 / 8;
+  grid-column: 1 / 7;
+  --tope: 46svh;
 }
 .contacto__datos {
   grid-column: 8 / 13;
@@ -461,11 +464,12 @@ blockquote p + p {
     gap: 1.1rem;
   }
   .portada__obra {
-    --alto: min(58svh, 128vw);
-    top: 4rem;
+    --nombre: min(27vw, 17svh);
+    --alto: min(100vw / 1.469, 100svh - 9rem - 1.64 * var(--nombre));
+    top: calc(4.5rem + (100svh - 9rem - 1.64 * var(--nombre) - var(--alto)) / 2);
     right: auto;
     left: 50%;
-    translate: -47% 0;
+    translate: -50% 0;
   }
   .portada__nombre {
     font-size: min(27vw, 17svh);
@@ -485,35 +489,27 @@ blockquote p + p {
   }
   .tinta__brazo {
     grid-column: 1 / -1;
-    margin: 50vw 0 0 -12vw;
-  }
-  .tinta__brazo figcaption {
-    margin-left: 12vw;
+    margin: 50vw 0 0;
   }
   .tinta__frase {
     grid-column: 1 / -1;
     grid-row: auto;
     margin-top: 3rem;
   }
-  .tinta__nido {
-    grid-column: 4 / -1;
-    margin-top: 4rem;
-  }
-  .tinta__perfil {
-    grid-column: 1 / 10;
-    margin-top: 4rem;
-  }
   .tinta__nido,
   .tinta__perfil {
-    grid-row: auto;
+    grid-row: 4;
+    margin-top: 4rem;
+  }
+  .tinta__perfil {
+    grid-column: 1 / 7;
+  }
+  .tinta__nido {
+    grid-column: 7 / -1;
   }
   .tinta__selva {
     margin-top: 7.5rem;
     overflow-x: clip;
-  }
-  .tinta__selva img {
-    width: 150%;
-    margin-left: -25%;
   }
   .monton {
     margin-top: 3vw;
@@ -561,15 +557,14 @@ blockquote p + p {
   }
   .montoncito--vegetal {
     justify-self: auto;
-    width: 112%;
-    margin-left: -6%;
+    width: 100%;
   }
   .montoncito--vida {
-    width: 122%;
-    margin: 0 0 0 calc(var(--margen) * -1);
+    width: 100%;
+    margin: 0;
   }
   .montoncito figcaption {
-    margin-left: var(--margen);
+    margin-left: 0;
   }
   .montoncitos__frase {
     margin: 3rem 0;
