@@ -1,0 +1,542 @@
+/* Dos mundos, una sola letra.
+   Tinta: papel blanco, Truculenta en su trazo más fino (100), como pluma.
+   Color: celeste de su óleo, Truculenta en negro macizo (900), como sus calados. */
+
+:root {
+  --papel: #fff;
+  --tinta: #000;
+  --celeste: #76bde6; /* del óleo azul, un poco más encendido */
+  --naranja: #d9480f;
+  --margen: clamp(1.25rem, 3.4vw, 3.5rem);
+  --f: 'Truculenta Variable', 'Trebuchet MS', sans-serif;
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 400 clamp(1.125rem, 0.98rem + 0.5vw, 1.375rem) / 1.4 var(--f);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img,
+canvas {
+  display: block;
+}
+figure,
+blockquote,
+h1,
+h2,
+p {
+  margin: 0;
+}
+a,
+button {
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+a:hover,
+button:hover {
+  text-decoration-thickness: 0.16em;
+}
+:focus-visible {
+  outline: 3px solid var(--naranja);
+  outline-offset: 5px;
+}
+::selection {
+  background: #f2b705;
+  color: #000;
+}
+figcaption,
+.ficha {
+  font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem);
+  font-weight: 450;
+  line-height: 1.3;
+  max-width: 48ch;
+  margin-top: 0.9rem;
+}
+.obra img {
+  width: 100%;
+  height: auto;
+}
+
+/* ───────── Portada ───────── */
+
+.portada {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+}
+.menu {
+  position: absolute;
+  z-index: 3;
+  top: clamp(1rem, 2.4vw, 2rem);
+  left: var(--margen);
+  display: flex;
+  gap: 1.5rem;
+}
+.menu a {
+  text-decoration-color: transparent;
+}
+.menu a:hover {
+  text-decoration-color: currentColor;
+}
+.portada__obra {
+  --alto: min(100svh - 6.6rem, 100vw / 1.469);
+  position: absolute;
+  z-index: 2;
+  top: max(0rem, (100svh - 6.6rem - var(--alto)) / 2);
+  right: 0;
+  height: var(--alto);
+  aspect-ratio: 2160 / 1470;
+}
+.portada__obra > * {
+  width: 100%;
+  height: 100%;
+}
+.portada__obra canvas {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.portada__obra canvas.listo {
+  opacity: 1;
+}
+.portada__nombre {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--margen) - 0.04em);
+  bottom: 0.1em;
+  font-size: clamp(4.5rem, min(13vw, 21svh), 15rem);
+  line-height: 0.82;
+  white-space: nowrap;
+  letter-spacing: -0.015em;
+  transition: font-weight 0.5s linear;
+}
+.portada__pista {
+  position: absolute;
+  z-index: 3;
+  right: var(--margen);
+  bottom: 1.1rem;
+}
+
+/* ───────── Blanco y negro ───────── */
+
+.tinta {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 1.5rem;
+  padding: clamp(4rem, 8vw, 8rem) var(--margen) 0;
+}
+.tinta__titulo {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  z-index: 2;
+  font-size: clamp(5rem, 18vw, 23rem);
+  font-weight: 100;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  margin-left: -0.05em;
+  pointer-events: none;
+}
+.tinta__titulo span {
+  display: block;
+  text-align: right;
+}
+.tinta__brazo {
+  grid-column: 2 / 8;
+  grid-row: 1 / 3;
+  margin-top: clamp(3rem, 11.5vw, 13rem);
+}
+.tinta__frase {
+  grid-column: 9 / 13;
+  grid-row: 2;
+  margin-top: clamp(2rem, 7vw, 8rem);
+}
+blockquote {
+  font-size: clamp(1.5rem, 1.05rem + 1.65vw, 2.6rem);
+  font-weight: 300;
+  line-height: 1.16;
+  text-wrap: pretty;
+}
+blockquote p + p {
+  margin-top: 0.8em;
+}
+.tinta__nido {
+  grid-column: 8 / 13;
+  grid-row: 3;
+  margin-top: clamp(2rem, 4vw, 4rem);
+}
+.tinta__perfil {
+  grid-column: 2 / 6;
+  grid-row: 3;
+  margin-top: clamp(4rem, 17vw, 18rem);
+}
+.tinta__selva {
+  grid-column: 1 / -1;
+  margin: clamp(3rem, 5vw, 5rem) calc(var(--margen) * -1) 0;
+  position: relative;
+  z-index: 2;
+}
+.tinta__selva figcaption {
+  position: absolute;
+  right: var(--margen);
+  bottom: calc(100% + 0.4rem);
+  margin: 0;
+}
+
+/* ───────── Color ───────── */
+
+.color {
+  position: relative;
+  margin-top: -19vw;
+  padding-top: 27vw;
+  background: linear-gradient(transparent 17.4vw, var(--celeste) 17.4vw);
+  overflow-x: clip;
+}
+.color::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 19.1vw;
+  background: url('/obras/aguada-celeste.webp') center / 100% 100% no-repeat;
+}
+.color > * {
+  position: relative;
+}
+.color__titulo {
+  z-index: 0;
+  padding: 0 var(--margen);
+  font-size: clamp(7rem, 33vw, 42rem);
+  font-weight: 900;
+  line-height: 0.74;
+  letter-spacing: -0.03em;
+  margin-left: -0.04em;
+}
+
+.monton {
+  z-index: 1;
+  margin-top: -7vw;
+  padding: 0 var(--margen);
+}
+.monton__caja {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 88rem);
+  margin-left: auto;
+  aspect-ratio: 1080 / 853;
+  view-timeline: --monton block;
+  touch-action: pan-y pinch-zoom;
+}
+.monton__caja img {
+  position: absolute;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 0.5cqw 0.35cqw rgb(12 50 78 / 0.34));
+  transition: transform 0.7s var(--suave);
+}
+.monton__caja img.en-mano {
+  transition: none;
+  filter: drop-shadow(0 1.4cqw 1cqw rgb(12 50 78 / 0.34));
+}
+@supports (animation-timeline: --x) {
+  @media (prefers-reduced-motion: no-preference) {
+    .monton__caja img {
+      animation: amontonar linear both;
+      animation-timeline: --monton;
+      animation-range: cover 4% cover var(--fin);
+      animation-timing-function: cubic-bezier(0.3, 0.1, 0.25, 1);
+    }
+  }
+}
+@keyframes amontonar {
+  from {
+    translate: var(--dx) var(--dy);
+    rotate: var(--giro);
+  }
+}
+.monton__texto {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+.monton__texto blockquote {
+  grid-column: 1 / 8;
+  grid-row: 1 / 3;
+}
+.monton__texto .ficha,
+.monton__pista {
+  grid-column: 9 / 13;
+}
+.monton__texto .ficha {
+  margin-top: 0.2em;
+}
+.color blockquote {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.totems {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: center;
+  column-gap: 1.5rem;
+  padding: clamp(5rem, 10vw, 11rem) var(--margen) 0;
+}
+.totem {
+  height: auto;
+  filter: drop-shadow(0 0.9vw 0.7vw rgb(12 50 78 / 0.3));
+}
+.totem--izq {
+  grid-column: 1 / 4;
+  width: 66%;
+  align-self: end;
+}
+.totem--centro {
+  grid-column: 4 / 8;
+  width: 108%;
+}
+.totem--der {
+  grid-column: 9 / 11;
+  width: 98%;
+}
+.totems__texto {
+  grid-column: 11 / 13;
+  align-self: end;
+}
+
+.montoncitos {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 1.5rem;
+  padding: clamp(5rem, 10vw, 11rem) var(--margen) clamp(4rem, 8vw, 8rem);
+}
+.montoncito img {
+  width: 100%;
+  height: auto;
+}
+.montoncitos__frase {
+  grid-column: 1 / 4;
+  grid-row: 1;
+  align-self: center;
+}
+.montoncito--vegetal {
+  grid-column: 4 / 13;
+  grid-row: 1;
+}
+.montoncito--vegetal figcaption {
+  margin-left: 46%;
+}
+/* La foto corta las ramas en el borde izquierdo: apoyada contra la ventana, siguen de largo. */
+.montoncito--vida {
+  grid-column: 1 / 11;
+  margin: clamp(2rem, 2vw, 3rem) 0 0 calc(var(--margen) * -1);
+}
+.montoncito--vida figcaption {
+  margin-left: 52%;
+}
+
+.oleos {
+  display: flex;
+  background: var(--papel);
+}
+.oleos figure {
+  flex-basis: 0;
+}
+.oleos img {
+  width: 100%;
+  height: auto;
+}
+.oleos figcaption {
+  padding: 0 var(--margen);
+}
+
+/* ───────── Contacto ───────── */
+
+.contacto {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 1.5rem;
+  align-items: end;
+  padding: clamp(5rem, 11vw, 11rem) var(--margen) clamp(2rem, 4vw, 4rem);
+}
+.contacto__obra {
+  grid-column: 1 / 8;
+}
+.contacto__datos {
+  grid-column: 8 / 13;
+}
+.contacto__datos h2 {
+  font-size: clamp(3rem, 7.4vw, 8rem);
+  font-weight: 100;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.35em -0.04em;
+}
+.contacto__datos p + p {
+  margin-top: 1rem;
+}
+
+/* ───────── Teléfono ───────── */
+
+@media (max-width: 47.99rem) {
+  .menu {
+    gap: 1.1rem;
+  }
+  .portada__obra {
+    --alto: min(58svh, 128vw);
+    top: 4rem;
+    right: auto;
+    left: 50%;
+    translate: -47% 0;
+  }
+  .portada__nombre {
+    font-size: min(27vw, 17svh);
+    bottom: 2.6rem;
+  }
+  .portada__nombre span {
+    display: block;
+  }
+  .portada__pista {
+    left: var(--margen);
+    right: auto;
+    bottom: 0.9rem;
+    font-size: 1rem;
+  }
+  .tinta__titulo {
+    font-size: 29vw;
+  }
+  .tinta__brazo {
+    grid-column: 1 / -1;
+    margin: 50vw 0 0 -12vw;
+  }
+  .tinta__brazo figcaption {
+    margin-left: 12vw;
+  }
+  .tinta__frase {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin-top: 3rem;
+  }
+  .tinta__nido {
+    grid-column: 4 / -1;
+    margin-top: 4rem;
+  }
+  .tinta__perfil {
+    grid-column: 1 / 10;
+    margin-top: 4rem;
+  }
+  .tinta__nido,
+  .tinta__perfil {
+    grid-row: auto;
+  }
+  .tinta__selva {
+    margin-top: 7.5rem;
+    overflow-x: clip;
+  }
+  .tinta__selva img {
+    width: 150%;
+    margin-left: -25%;
+  }
+  .monton {
+    margin-top: 3vw;
+  }
+  .monton__texto {
+    display: block;
+  }
+  .monton__texto .ficha {
+    margin-top: 1rem;
+  }
+  .monton__pista {
+    display: none;
+  }
+  .monton__caja {
+    width: 118%;
+    margin-left: -9%;
+  }
+  .totems {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 0;
+  }
+  .totem--izq {
+    width: 20%;
+  }
+  .totem--centro {
+    width: 48%;
+  }
+  .totem--der {
+    width: 22%;
+  }
+  .totems__texto {
+    flex-basis: 100%;
+    margin-top: 2.5rem;
+  }
+  .montoncitos {
+    display: block;
+  }
+  .montoncito--vegetal {
+    width: 112%;
+    margin-left: -6%;
+  }
+  .montoncito--vida {
+    width: 122%;
+    margin: 0 0 0 calc(var(--margen) * -1);
+  }
+  .montoncito figcaption {
+    margin-left: var(--margen);
+  }
+  .montoncitos__frase {
+    margin: 3rem 0;
+  }
+  .oleos {
+    flex-direction: column;
+  }
+  .oleos figcaption {
+    padding-bottom: 1.6rem;
+  }
+  .contacto__obra,
+  .contacto__datos {
+    grid-column: 1 / -1;
+  }
+  .contacto__datos {
+    margin-top: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
