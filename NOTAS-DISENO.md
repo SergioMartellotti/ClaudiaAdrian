@@ -1,5 +1,32 @@
 # Claudia Adrián: notas de diseño
 
+## La muestra
+
+Al abrir el sitio se entra a una exposición en 3D. La página sigue estando: es lo que se ve con `#pagina`, desde
+«Ver como página», y también si el equipo no puede mostrar 3D.
+
+- **Para verla:** `npm run dev`, o la configuración `claudia-adrian` de `webs/.claude/launch.json` (puerto 5390).
+- **El plano:** un hall blanco con su nombre, la sala de las tintas y, detrás, la sala celeste del color. Las puertas están
+  alineadas: desde la entrada ya se ve al fondo el calado de otoño, entero y enmarcado. Las piezas que se desarman quedan solo en la
+  página.
+- **Cómo se recorre:** tocar una obra para pararse enfrente, tocar el piso para caminar, arrastrar para mirar alrededor,
+  rueda o teclado (flechas y WASD) para avanzar, y «Anterior» / «Siguiente» para la visita en orden.
+- **Se puede tocar:** la acuarela se pinta en su marco.
+- **Cada obra se ve entera:** la distancia se calcula según la ventana, en cualquier pantalla.
+- **La sala Blanco y negro** va de la tinta al color: el mural de la Serie Negra, los tres bocetos y la serie de
+  acuarelas (la del medio es la que se pinta), que sigue con la azul a la vuelta de la esquina. Las fotos de «primavera» y la verde están recortadas en Instagram: para verlas
+  completas hace falta una foto nueva.
+- **Tamaños:** las obras están ampliadas para que se lean en la sala, y la ficha da la medida verdadera. Los bocetos de
+  12 × 17 cm van a algo más del doble (`AMPLIADO`), en un tabique hecho a su medida. Los tres óleos comparten escala: 1 m
+  real son 1,7 m en la sala; de «insondables seres» falta la medida. La Serie Negra va como mural, y la ficha lo aclara.
+- **La luz** está pintada en las paredes (focos, sombras, esquinas) y el piso refleja de verdad. Solo se dibuja un cuadro
+  nuevo cuando algo cambia.
+
+Para mover, agregar o cambiar obras, todo está en `src/muestra/plano.js` (medidas en metros). `sala.js` construye las
+salas y `visita.js` maneja la caminata. Usa la librería `three`.
+
+# La página
+
 Front chico, de una sola página, para encontrar la estética. React + Vite.
 Para verlo: `npm run dev` dentro de la carpeta (o la configuración `claudia-adrian` de `webs/.claude/launch.json`,
 puerto 5390).
@@ -27,6 +54,12 @@ Una sola familia, **Truculenta** (Omnibus-Type, argentina), en sus dos extremos:
 | Naranja `#d9480f` | solo el foco de teclado |
 
 Las obras van sin marco ni tarjeta, recortadas por su silueta. Los colores fuertes los ponen ellas.
+
+## Tamaño de las obras
+
+Cada obra se mide por el alto de la ventana (`--tope`, 78 %), así entra entera con su ficha en cualquier monitor. En
+ventanas anchas y bajas (más de 37:20) el texto pasa al costado de la obra. Para verlas más grandes o más chicas,
+alcanza con cambiar `--tope` en `styles.css`.
 
 ## Qué hice sobre las obras
 

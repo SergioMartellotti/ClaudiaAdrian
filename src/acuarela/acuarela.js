@@ -122,8 +122,8 @@ class Frente {
   }
 }
 
-export async function crearAcuarela(lienzo, imagenes, alCubrir) {
-  const gl = lienzo.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+export async function crearAcuarela(lienzo, imagenes, alCubrir, alPintar) {
+  const gl = lienzo.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: !!alPintar });
   if (!gl) return null;
 
   const [tinta, color, silueta] = await Promise.all([imagenes.tinta, imagenes.color, imagenes.silueta].map(cargar));
@@ -207,6 +207,7 @@ export async function crearAcuarela(lienzo, imagenes, alCubrir) {
     gl.uniform1f(uAhora, t);
     gl.viewport(0, 0, lienzo.width, lienzo.height);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    alPintar?.();
     if (t - medida > 0.18) {
       medida = t;
       let n = 0;

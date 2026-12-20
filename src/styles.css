@@ -8,6 +8,7 @@
   --celeste: #76bde6; /* del óleo azul, un poco más encendido */
   --naranja: #d9480f;
   --margen: clamp(1.25rem, 3.4vw, 3.5rem);
+  --tope: 78svh; /* alto máximo de una obra: entra entera en la ventana, con su ficha */
   --f: 'Truculenta Variable', 'Trebuchet MS', sans-serif;
   --suave: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -74,6 +75,11 @@ figcaption,
   line-height: 1.3;
   max-width: 48ch;
   margin-top: 0.9rem;
+}
+/* Cada obra es tan ancha como su columna, salvo que así no entre a lo alto.
+   --r es su proporción (ancho / alto). */
+.obra {
+  width: min(100%, calc(var(--tope) * var(--r)));
 }
 .obra img {
   width: 100%;
@@ -155,7 +161,7 @@ figcaption,
   grid-column: 1 / -1;
   grid-row: 1;
   z-index: 2;
-  font-size: clamp(5rem, 18vw, 23rem);
+  font-size: clamp(5rem, min(18vw, 34svh), 23rem);
   font-weight: 100;
   line-height: 0.8;
   letter-spacing: -0.03em;
@@ -169,7 +175,8 @@ figcaption,
 .tinta__brazo {
   grid-column: 2 / 8;
   grid-row: 1 / 3;
-  margin-top: clamp(3rem, 11.5vw, 13rem);
+  margin-top: clamp(3rem, min(11.5vw, 21.7svh), 13rem);
+  justify-self: center;
 }
 .tinta__frase {
   grid-column: 9 / 13;
@@ -188,18 +195,22 @@ blockquote p + p {
 .tinta__nido {
   grid-column: 8 / 13;
   grid-row: 3;
+  justify-self: end;
   margin-top: clamp(2rem, 4vw, 4rem);
 }
 .tinta__perfil {
   grid-column: 2 / 6;
   grid-row: 3;
-  margin-top: clamp(4rem, 17vw, 18rem);
+  margin-top: clamp(4rem, min(17vw, 24svh), 18rem);
 }
 .tinta__selva {
   grid-column: 1 / -1;
-  margin: clamp(3rem, 5vw, 5rem) calc(var(--margen) * -1) 0;
+  margin: clamp(3.5rem, 5vw, 5rem) calc(var(--margen) * -1) 0;
   position: relative;
   z-index: 2;
+  --tope: 88svh;
+  width: min(100% + 2 * var(--margen), calc(var(--tope) * var(--r)));
+  justify-self: center;
 }
 .tinta__selva figcaption {
   position: absolute;
@@ -212,16 +223,17 @@ blockquote p + p {
 
 .color {
   position: relative;
-  margin-top: -19vw;
-  padding-top: 27vw;
-  background: linear-gradient(transparent 17.4vw, var(--celeste) 17.4vw);
+  --agua: min(19vw, 30svh);
+  margin-top: clamp(1rem, 2vw, 2.5rem); /* el agua empieza debajo de la obra, sin tocarla */
+  padding-top: calc(var(--agua) * 1.2);
+  background: linear-gradient(transparent calc(var(--agua) * 0.92), var(--celeste) calc(var(--agua) * 0.92));
   overflow-x: clip;
 }
 .color::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 19.1vw;
+  height: calc(var(--agua) * 1.005);
   background: url('/obras/aguada-celeste.webp') center / 100% 100% no-repeat;
 }
 .color > * {
@@ -230,7 +242,7 @@ blockquote p + p {
 .color__titulo {
   z-index: 0;
   padding: 0 var(--margen);
-  font-size: clamp(7rem, 33vw, 42rem);
+  font-size: clamp(7rem, min(33vw, 46svh), 42rem);
   font-weight: 900;
   line-height: 0.74;
   letter-spacing: -0.03em;
@@ -245,7 +257,7 @@ blockquote p + p {
 .monton__caja {
   position: relative;
   container-type: inline-size;
-  width: min(100%, 88rem);
+  width: min(100%, calc(80svh * 1080 / 853));
   margin-left: auto;
   aspect-ratio: 1080 / 853;
   view-timeline: --monton block;
@@ -302,32 +314,29 @@ blockquote p + p {
 }
 
 .totems {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  align-items: center;
-  column-gap: 1.5rem;
+  --h: min(82svh, 58vw);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: min(6vw, 9svh);
   padding: clamp(5rem, 10vw, 11rem) var(--margen) 0;
 }
 .totem {
-  height: auto;
-  filter: drop-shadow(0 0.9vw 0.7vw rgb(12 50 78 / 0.3));
+  width: auto;
+  height: var(--h);
+  filter: drop-shadow(0 0.9svh 0.7svh rgb(12 50 78 / 0.3));
 }
 .totem--izq {
-  grid-column: 1 / 4;
-  width: 66%;
-  align-self: end;
-}
-.totem--centro {
-  grid-column: 4 / 8;
-  width: 108%;
+  height: calc(var(--h) * 0.76);
 }
 .totem--der {
-  grid-column: 9 / 11;
-  width: 98%;
+  height: calc(var(--h) * 0.86);
+  margin-bottom: calc(var(--h) * 0.08);
 }
 .totems__texto {
-  grid-column: 11 / 13;
-  align-self: end;
+  order: -1;
+  max-width: 34rem;
+  margin-right: auto;
 }
 
 .montoncitos {
@@ -348,6 +357,8 @@ blockquote p + p {
 .montoncito--vegetal {
   grid-column: 4 / 13;
   grid-row: 1;
+  justify-self: end;
+  width: min(100%, calc(var(--tope) * 1800 / 1274));
 }
 .montoncito--vegetal figcaption {
   margin-left: 46%;
@@ -355,6 +366,7 @@ blockquote p + p {
 /* La foto corta las ramas en el borde izquierdo: apoyada contra la ventana, siguen de largo. */
 .montoncito--vida {
   grid-column: 1 / 11;
+  width: min(100% + var(--margen), calc(var(--tope) * 1800 / 1374));
   margin: clamp(2rem, 2vw, 3rem) 0 0 calc(var(--margen) * -1);
 }
 .montoncito--vida figcaption {
@@ -362,18 +374,58 @@ blockquote p + p {
 }
 
 .oleos {
-  display: flex;
+  display: grid;
+  justify-items: center;
+  gap: clamp(3rem, 7vw, 7rem);
+  padding: clamp(4rem, 8vw, 8rem) var(--margen) 0;
   background: var(--papel);
 }
 .oleos figure {
-  flex-basis: 0;
+  width: min(100%, calc(var(--tope) * var(--r)));
 }
 .oleos img {
   width: 100%;
   height: auto;
 }
-.oleos figcaption {
-  padding: 0 var(--margen);
+
+/* ───────── Ventanas anchas y bajas ─────────
+   Las obras no pueden crecer más a lo alto: el texto pasa al costado. */
+
+@media (min-width: 48rem) and (min-aspect-ratio: 37/20) {
+  .monton {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 3rem;
+    margin-top: -34svh;
+  }
+  .monton__caja {
+    grid-column: 2;
+    grid-row: 1;
+    width: calc(80svh * 1080 / 853);
+  }
+  .monton__texto {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    max-width: 34rem;
+    margin: 0;
+  }
+  .monton__texto .ficha {
+    margin-top: 1.2em;
+  }
+  .totems__texto blockquote,
+  .montoncitos__frase {
+    font-size: clamp(2.2rem, 3.6vw, 6rem);
+    line-height: 1.02;
+  }
+  .totems__texto {
+    max-width: none;
+    flex: 0 1 36vw;
+  }
+  .montoncitos__frase {
+    grid-column: 1 / 6;
+  }
 }
 
 /* ───────── Contacto ───────── */
@@ -482,8 +534,13 @@ blockquote p + p {
   .totems {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    column-gap: 0;
+    gap: 0;
+  }
+  .totem {
+    height: auto;
+    margin: 0;
   }
   .totem--izq {
     width: 20%;
@@ -495,6 +552,7 @@ blockquote p + p {
     width: 22%;
   }
   .totems__texto {
+    order: 0;
     flex-basis: 100%;
     margin-top: 2.5rem;
   }
@@ -502,6 +560,7 @@ blockquote p + p {
     display: block;
   }
   .montoncito--vegetal {
+    justify-self: auto;
     width: 112%;
     margin-left: -6%;
   }
@@ -514,12 +573,6 @@ blockquote p + p {
   }
   .montoncitos__frase {
     margin: 3rem 0;
-  }
-  .oleos {
-    flex-direction: column;
-  }
-  .oleos figcaption {
-    padding-bottom: 1.6rem;
   }
   .contacto__obra,
   .contacto__datos {
