@@ -7,7 +7,13 @@
   --tinta: #000;
   --celeste: #76bde6; /* del óleo azul, un poco más encendido */
   --naranja: #d9480f;
-  --margen: clamp(1.25rem, 3.4vw, 3.5rem);
+  /* Marco: en pantallas anchas la página entera se arma como en una ventana de 90rem
+     (1440 px) centrada. --vw es el 1 % de ese marco y reemplaza a vw en todas las medidas,
+     así todo crece junto y en la misma proporción. --fuera es lo que sobra a cada lado. */
+  --vw: min(1vw, 0.9rem);
+  --fuera: max(0px, (100vw - 90rem) / 2);
+  --borde: clamp(1.25rem, calc(3.4 * var(--vw)), 3.5rem);
+  --margen: calc(var(--fuera) + var(--borde));
   --tope: 78svh; /* alto máximo de una obra: entra entera en la ventana, con su ficha */
   --f: 'Truculenta Variable', 'Trebuchet MS', sans-serif;
   --suave: cubic-bezier(0.22, 1, 0.36, 1);
@@ -26,7 +32,7 @@ body {
   margin: 0;
   background: var(--papel);
   color: var(--tinta);
-  font: 400 clamp(1.125rem, 0.98rem + 0.5vw, 1.375rem) / 1.4 var(--f);
+  font: 400 clamp(1.125rem, 0.98rem + calc(0.5 * var(--vw)), 1.375rem) / 1.4 var(--f);
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
@@ -70,7 +76,7 @@ button:hover {
 }
 figcaption,
 .ficha {
-  font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem);
+  font-size: clamp(1.0625rem, 0.95rem + calc(0.35 * var(--vw)), 1.25rem);
   font-weight: 450;
   line-height: 1.3;
   max-width: 48ch;
@@ -97,7 +103,7 @@ figcaption,
 .menu {
   position: absolute;
   z-index: 3;
-  top: clamp(1rem, 2.4vw, 2rem);
+  top: clamp(1rem, calc(2.4 * var(--vw)), 2rem);
   left: var(--margen);
   display: flex;
   gap: 1.5rem;
@@ -109,11 +115,11 @@ figcaption,
   text-decoration-color: currentColor;
 }
 .portada__obra {
-  --alto: min(100svh - 6.6rem, 100vw / 1.469);
+  --alto: min(100svh - 6.6rem, calc(100 * var(--vw)) / 1.469);
   position: absolute;
   z-index: 2;
   top: max(0rem, (100svh - 6.6rem - var(--alto)) / 2);
-  right: 0;
+  right: var(--fuera);
   height: var(--alto);
   aspect-ratio: 2160 / 1470;
 }
@@ -135,7 +141,7 @@ figcaption,
   z-index: 1;
   left: calc(var(--margen) - 0.04em);
   bottom: 0.1em;
-  font-size: clamp(4.5rem, min(13vw, 21svh), 15rem);
+  font-size: clamp(4.5rem, min(calc(13 * var(--vw)), 21svh), 15rem);
   line-height: 0.82;
   white-space: nowrap;
   letter-spacing: -0.015em;
@@ -155,13 +161,13 @@ figcaption,
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   column-gap: 1.5rem;
-  padding: clamp(4rem, 8vw, 8rem) var(--margen) 0;
+  padding: clamp(4rem, calc(8 * var(--vw)), 8rem) var(--margen) 0;
 }
 .tinta__titulo {
   grid-column: 1 / -1;
   grid-row: 1;
   z-index: 2;
-  font-size: clamp(5rem, min(18vw, 34svh), 23rem);
+  font-size: clamp(5rem, min(calc(18 * var(--vw)), 34svh), 23rem);
   font-weight: 100;
   line-height: 0.8;
   letter-spacing: -0.03em;
@@ -175,16 +181,16 @@ figcaption,
 .tinta__brazo {
   grid-column: 2 / 8;
   grid-row: 1 / 3;
-  margin-top: clamp(3rem, min(11.5vw, 21.7svh), 13rem);
+  margin-top: clamp(3rem, min(calc(11.5 * var(--vw)), 21.7svh), 13rem);
   justify-self: center;
 }
 .tinta__frase {
   grid-column: 9 / 13;
   grid-row: 2;
-  margin-top: clamp(2rem, 7vw, 8rem);
+  margin-top: clamp(2rem, calc(7 * var(--vw)), 8rem);
 }
 blockquote {
-  font-size: clamp(1.5rem, 1.05rem + 1.65vw, 2.6rem);
+  font-size: clamp(1.5rem, 1.05rem + calc(1.65 * var(--vw)), 2.6rem);
   font-weight: 300;
   line-height: 1.16;
   text-wrap: pretty;
@@ -196,35 +202,35 @@ blockquote p + p {
 .tinta__perfil {
   grid-row: 3;
   align-self: start;
-  margin-top: clamp(3rem, 7vw, 8rem); /* los dos bocetos, lado a lado y a la misma altura */
+  margin-top: clamp(3rem, calc(7 * var(--vw)), 8rem); /* los dos bocetos, lado a lado y a la misma altura */
 }
 .tinta__nido {
   grid-column: 8 / 13;
   justify-self: end;
 }
 .tinta__perfil {
-  grid-column: 2 / 6;
+  grid-column: 2 / 7;
 }
 .tinta__selva {
   grid-column: 1 / -1;
-  margin: clamp(3.5rem, 5vw, 5rem) calc(var(--margen) * -1) 0;
+  margin: clamp(3.5rem, calc(5 * var(--vw)), 5rem) calc(var(--borde) * -1) 0;
   position: relative;
   z-index: 2;
   --tope: 88svh;
-  width: min(100% + 2 * var(--margen), calc(var(--tope) * var(--r)));
+  width: min(100% + 2 * var(--borde), calc(var(--tope) * var(--r)));
   justify-self: center;
 }
-/* Va de borde a borde: la ficha vuelve al margen de la página. */
+/* Va de borde a borde del marco: la ficha vuelve al margen de la página. */
 .tinta__selva figcaption {
-  padding-left: var(--margen);
+  padding-left: max(0px, var(--margen) - (100vw - 100%) / 2);
 }
 
 /* ───────── Color ───────── */
 
 .color {
   position: relative;
-  --agua: min(19vw, 30svh);
-  margin-top: clamp(1rem, 2vw, 2.5rem); /* el agua empieza debajo de la obra, sin tocarla */
+  --agua: min(calc(19 * var(--vw)), 30svh);
+  margin-top: clamp(1rem, calc(2 * var(--vw)), 2.5rem); /* el agua empieza debajo de la obra, sin tocarla */
   padding-top: calc(var(--agua) * 1.2);
   background: linear-gradient(transparent calc(var(--agua) * 0.92), var(--celeste) calc(var(--agua) * 0.92));
   overflow-x: clip;
@@ -242,7 +248,7 @@ blockquote p + p {
 .color__titulo {
   z-index: 0;
   padding: 0 var(--margen);
-  font-size: clamp(7rem, min(33vw, 46svh), 42rem);
+  font-size: clamp(7rem, min(calc(33 * var(--vw)), 46svh), 42rem);
   font-weight: 900;
   line-height: 0.74;
   letter-spacing: -0.03em;
@@ -251,7 +257,7 @@ blockquote p + p {
 
 .monton {
   z-index: 1;
-  margin-top: -7vw;
+  margin-top: calc(-7 * var(--vw));
   padding: 0 var(--margen);
 }
 .monton__caja {
@@ -280,7 +286,7 @@ blockquote p + p {
     .monton__caja img {
       animation: amontonar linear both;
       animation-timeline: --monton;
-      animation-range: cover 4% cover var(--fin);
+      animation-range: entry 0% entry var(--fin); /* armado del todo apenas se la ve entera */
       animation-timing-function: cubic-bezier(0.3, 0.1, 0.25, 1);
     }
   }
@@ -314,12 +320,12 @@ blockquote p + p {
 }
 
 .totems {
-  --h: min(82svh, 58vw);
+  --h: min(82svh, calc(58 * var(--vw)));
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  gap: min(6vw, 9svh);
-  padding: clamp(5rem, 10vw, 11rem) var(--margen) 0;
+  gap: min(calc(6 * var(--vw)), 9svh);
+  padding: clamp(5rem, calc(10 * var(--vw)), 11rem) var(--margen) 0;
 }
 .totem {
   width: auto;
@@ -343,7 +349,7 @@ blockquote p + p {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   column-gap: 1.5rem;
-  padding: clamp(5rem, 10vw, 11rem) var(--margen) clamp(4rem, 8vw, 8rem);
+  padding: clamp(5rem, calc(10 * var(--vw)), 11rem) var(--margen) clamp(4rem, calc(8 * var(--vw)), 8rem);
 }
 .montoncito img {
   width: 100%;
@@ -363,11 +369,11 @@ blockquote p + p {
 .montoncito--vegetal figcaption {
   margin-left: 46%;
 }
-/* La foto corta las ramas en el borde izquierdo: apoyada contra la ventana, siguen de largo. */
+/* La foto corta las ramas en el borde izquierdo: apoyada contra el borde del marco, siguen de largo. */
 .montoncito--vida {
   grid-column: 1 / 11;
-  width: min(100% + var(--margen), calc(var(--tope) * 1800 / 1374));
-  margin: clamp(2rem, 2vw, 3rem) 0 0 calc(var(--margen) * -1);
+  width: min(100% + var(--borde), calc(var(--tope) * 1800 / 1374));
+  margin: clamp(2rem, calc(2 * var(--vw)), 3rem) 0 0 calc(var(--borde) * -1);
 }
 .montoncito--vida figcaption {
   margin-left: 52%;
@@ -376,8 +382,8 @@ blockquote p + p {
 .oleos {
   display: grid;
   justify-items: center;
-  gap: clamp(3rem, 7vw, 7rem);
-  padding: clamp(4rem, 8vw, 8rem) var(--margen) 0;
+  gap: clamp(3rem, calc(7 * var(--vw)), 7rem);
+  padding: clamp(4rem, calc(8 * var(--vw)), 8rem) var(--margen) 0;
   background: var(--papel);
 }
 .oleos figure {
@@ -388,43 +394,68 @@ blockquote p + p {
   height: auto;
 }
 
-/* ───────── Ventanas anchas y bajas ─────────
-   Las obras no pueden crecer más a lo alto: el texto pasa al costado. */
+/* ───────── Color en computadora ─────────
+   «Color» y el texto a la izquierda, el montón a la derecha, cada uno en su columna:
+   no se pisan con ningún zoom y los tres entran juntos en la ventana. La letra del título
+   se calcula para llenar su columna («Color» mide 1,6 veces el tamaño de la letra). */
 
-@media (min-width: 48rem) and (min-aspect-ratio: 37/20) {
-  .monton {
+@media (min-width: 48rem) {
+  .color {
+    --caja: min(calc(74svh * 1080 / 853), calc(56 * var(--vw)));
+    --hueco: 3rem;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 3rem;
-    margin-top: -34svh;
+    grid-template-columns: var(--margen) minmax(0, 1fr) var(--hueco) var(--caja) var(--margen);
   }
-  .monton__caja {
+  .color > * {
+    grid-column: 1 / -1;
+  }
+  .monton {
+    display: contents;
+  }
+  .color__titulo {
     grid-column: 2;
     grid-row: 1;
-    width: calc(80svh * 1080 / 853);
+    padding: 0;
+    font-size: min(46svh, (100 * var(--vw) - 2 * var(--borde) - var(--hueco) - var(--caja)) / 1.62);
   }
   .monton__texto {
-    display: block;
-    grid-column: 1;
-    grid-row: 1;
+    grid-column: 2;
+    grid-row: 2;
     align-self: end;
+    display: block;
     max-width: 34rem;
-    margin: 0;
+    margin: 2rem 0 0;
   }
   .monton__texto .ficha {
     margin-top: 1.2em;
   }
+  .monton__caja {
+    grid-column: 4;
+    grid-row: 1 / 3;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* ───────── Ventanas anchas y bajas ─────────
+   Las obras no pueden crecer más a lo alto: el texto pasa al costado. */
+
+@media (min-width: 48rem) and (min-aspect-ratio: 37/20) {
   .totems__texto blockquote,
   .montoncitos__frase {
-    font-size: clamp(2.2rem, 3.6vw, 6rem);
+    font-size: clamp(2.2rem, calc(3.6 * var(--vw)), 6rem);
     line-height: 1.02;
   }
   .totems__texto {
     max-width: none;
-    flex: 0 1 36vw;
+    flex: 0 1 calc(36 * var(--vw));
   }
   .montoncitos__frase {
-    grid-column: 1 / 6;
+    grid-column: 1 / 5;
+  }
+  .montoncito--vegetal {
+    grid-column: 5 / 13;
   }
 }
 
@@ -435,7 +466,7 @@ blockquote p + p {
   grid-template-columns: repeat(12, 1fr);
   column-gap: 1.5rem;
   align-items: end;
-  padding: clamp(5rem, 11vw, 11rem) var(--margen) clamp(2rem, 4vw, 4rem);
+  padding: clamp(5rem, calc(11 * var(--vw)), 11rem) var(--margen) clamp(2rem, calc(4 * var(--vw)), 4rem);
 }
 .contacto__obra {
   grid-column: 1 / 7;
@@ -445,7 +476,7 @@ blockquote p + p {
   grid-column: 8 / 13;
 }
 .contacto__datos h2 {
-  font-size: clamp(3rem, 7.4vw, 8rem);
+  font-size: clamp(3rem, calc(7.4 * var(--vw)), 8rem);
   font-weight: 100;
   line-height: 0.86;
   letter-spacing: -0.02em;
@@ -462,15 +493,15 @@ blockquote p + p {
     gap: 1.1rem;
   }
   .portada__obra {
-    --nombre: min(27vw, 17svh);
-    --alto: min(100vw / 1.469, 100svh - 9rem - 1.64 * var(--nombre));
+    --nombre: min(calc(27 * var(--vw)), 17svh);
+    --alto: min(calc(100 * var(--vw)) / 1.469, 100svh - 9rem - 1.64 * var(--nombre));
     top: calc(4.5rem + (100svh - 9rem - 1.64 * var(--nombre) - var(--alto)) / 2);
     right: auto;
     left: 50%;
     translate: -50% 0;
   }
   .portada__nombre {
-    font-size: min(27vw, 17svh);
+    font-size: min(calc(27 * var(--vw)), 17svh);
     bottom: 2.6rem;
   }
   .portada__nombre span {
@@ -483,11 +514,11 @@ blockquote p + p {
     font-size: 1rem;
   }
   .tinta__titulo {
-    font-size: 29vw;
+    font-size: calc(29 * var(--vw));
   }
   .tinta__brazo {
     grid-column: 1 / -1;
-    margin: 50vw 0 0;
+    margin: calc(50 * var(--vw)) 0 0;
   }
   .tinta__frase {
     grid-column: 1 / -1;
@@ -510,7 +541,7 @@ blockquote p + p {
     overflow-x: clip;
   }
   .monton {
-    margin-top: 3vw;
+    margin-top: calc(3 * var(--vw));
   }
   .monton__texto {
     display: block;

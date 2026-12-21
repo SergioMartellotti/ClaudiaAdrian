@@ -42,6 +42,8 @@ galerías: muestra que **la misma obra vive en tinta y en color, y que el agua l
 - **El nombre engorda con el color:** pasa de trazo de pluma a letra maciza según cuánto dibujo está pintado.
 - **De la tinta al color:** la Serie Negra cruza del blanco a una aguada celeste.
 - **Los montones:** su calado de otoño está separado en piezas que se amontonan al bajar. Con el mouse se pueden mover.
+  Se termina de armar justo cuando se lo ve entero. En computadora, «Color» y el texto van en una columna y el montón
+  en otra, sin pisarse con ningún zoom; la letra del título se calcula para llenar su columna.
 
 ## Letra y color
 
@@ -60,6 +62,11 @@ Las obras van sin marco ni tarjeta, recortadas por su silueta. Los colores fuert
 Cada obra se mide por el alto de la ventana (`--tope`, 78 %), así entra entera con su ficha en cualquier monitor. En
 ventanas anchas y bajas (más de 37:20) el texto pasa al costado de la obra. Para verlas más grandes o más chicas,
 alcanza con cambiar `--tope` en `styles.css`.
+
+En pantallas de más de 1440 px la página entera se arma en un marco de 1440 px centrado, portada incluida: `--vw`
+es el 1 % de ese marco y reemplaza a `vw` en todas las medidas, así letras, márgenes y obras crecen juntos. Lo que va
+de borde a borde (la Serie Negra, la acuarela de Castilla) llega al borde del marco; solo el fondo celeste sigue
+hasta el borde de la ventana. El ancho del marco es `0.9rem` en `--vw` y `90rem` en `--fuera`.
 
 ## Qué hice sobre las obras
 

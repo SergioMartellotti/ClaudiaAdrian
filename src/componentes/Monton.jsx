@@ -13,7 +13,7 @@ const salidas = piezas.map((p, i) => {
     '--dx': `${(cx * (0.55 + azar(12.9) * 0.5)).toFixed(1)}cqw`,
     '--dy': `${((cy * 0.75 + 12) * (0.5 + azar(78.2) * 0.7)).toFixed(1)}cqw`,
     '--giro': `${((azar(37.7) - 0.5) * 130).toFixed(0)}deg`,
-    '--fin': `${(46 + azar(5.3) * 12).toFixed(0)}%`,
+    '--fin': `${(70 + azar(5.3) * 30).toFixed(0)}%`, // cada pieza llega a su lugar en otro momento
   };
 });
 
