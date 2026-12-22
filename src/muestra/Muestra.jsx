@@ -77,7 +77,7 @@ export default function Muestra({ alFallar }) {
             Contacto
           </button>
         </nav>
-        <a href="#pagina" aria-label="Ver como página">
+        <a href="#" aria-label="Ver como página">
           <span>Ver como página</span>
         </a>
       </header>

@@ -8,7 +8,7 @@ import { crearAcuarela } from '../acuarela/acuarela.js';
 import { ALTO, VANO, SALAS, PUERTAS, TABIQUE, paredes } from './plano.js';
 
 const FUENTE = '"Truculenta Variable", "Trebuchet MS", sans-serif';
-const PX_PARED = 170; // píxeles por metro del mapa de luz
+const PX_PARED = 85; // píxeles por metro del mapa de luz: son degradés y sombras difusas, no piden más
 
 const basico = (o) => new THREE.MeshBasicMaterial(o);
 
@@ -116,7 +116,8 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
   let hechas = 0;
   await Promise.all([
     ...[...nombres].map(async (n) => {
-      imgs[n] = await cargarImagen(ruta(n));
+      // En el teléfono las fotos van en una versión de 1024 px (public/obras/chicas): pesan la mitad.
+      imgs[n] = await cargarImagen(ruta(chico && n.endsWith('.webp') ? 'chicas/' + n : n));
       alAvanzar?.(++hechas / nombres.size);
     }),
     ...[100, 400, 800, 900].map((p) => document.fonts.load(`${p} 40px "Truculenta Variable"`, 'Claudia Adrián')),
@@ -127,7 +128,7 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
     if (texturas[n]) return texturas[n];
     const i = imgs[n];
     if (!n.endsWith('.svg')) return (texturas[n] = aTextura(i));
-    const k = Math.min(1, (chico ? 1500 : 2600) / Math.max(i.naturalWidth, i.naturalHeight));
+    const k = Math.min(1, (chico ? 1500 : 2048) / Math.max(i.naturalWidth, i.naturalHeight));
     const [c, x] = lienzo(i.naturalWidth * k, i.naturalHeight * k);
     x.drawImage(i, 0, 0, c.width, c.height);
     return (texturas[n] = aTextura(c));
@@ -222,7 +223,7 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
   function mapaDeLuz(p) {
     const m = p.ancho / 2;
     const altura = p.alto ?? ALTO;
-    const PXM = p.alto ? 600 : PX_PARED; // el tabique se mira de muy cerca
+    const PXM = p.alto ? 300 : PX_PARED; // el tabique se mira de muy cerca
     const W = p.ancho * PXM;
     const H = altura * PXM;
     const [c, x] = lienzo(W, H);

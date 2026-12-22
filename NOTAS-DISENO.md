@@ -2,8 +2,8 @@
 
 ## La muestra
 
-Al abrir el sitio se entra a una exposición en 3D. La página sigue estando: es lo que se ve con `#pagina`, desde
-«Ver como página», y también si el equipo no puede mostrar 3D.
+Al abrir el sitio se entra a la página. La exposición en 3D está en `#muestra`, desde «Entrar a la muestra» en el
+menú; «Ver como página» vuelve. Si el equipo no puede mostrar 3D, se vuelve sola a la página.
 
 - **Para verla:** `npm run dev`, o la configuración `claudia-adrian` de `webs/.claude/launch.json` (puerto 5390).
 - **El plano:** un hall blanco con su nombre, la sala de las tintas y, detrás, la sala celeste del color. Las puertas están
@@ -21,6 +21,9 @@ Al abrir el sitio se entra a una exposición en 3D. La página sigue estando: es
   real son 1,7 m en la sala; de «insondables seres» falta la medida. La Serie Negra va como mural, y la ficha lo aclara.
 - **La luz** está pintada en las paredes (focos, sombras, esquinas) y el piso refleja de verdad. Solo se dibuja un cuadro
   nuevo cuando algo cambia.
+- **Peso:** los mapas de luz van a 85 píxeles por metro (300 en el tabique), las tintas a 2048 px como máximo (1500 en el
+  teléfono) y, en el teléfono, las fotos salen de `public/obras/chicas/`: copias de 1024 px. Si se cambia o se agrega
+  una foto a la muestra, hay que hacer también su copia chica.
 
 Para mover, agregar o cambiar obras, todo está en `src/muestra/plano.js` (medidas en metros). `sala.js` construye las
 salas y `visita.js` maneja la caminata. Usa la librería `three`.

@@ -67,7 +67,7 @@ export default function Portada() {
         <a href="#blanco-y-negro">Blanco y negro</a>
         <a href="#color">Color</a>
         <a href="#contacto">Contacto</a>
-        <a href="#">Entrar a la muestra</a>
+        <a href="#muestra">Entrar a la muestra</a>
       </nav>
 
       <h1 className="portada__nombre" style={{ fontWeight: sinLienzo ? 900 : peso }}>
