@@ -2,13 +2,57 @@
 <html lang="es-AR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Claudia Adrián, artista visual</title>
-    <meta name="description" content="Tintas, acuarelas, óleos y formas caladas de Claudia Adrián, artista visual de Buenos Aires." />
+    <meta name="description" content="Tintas, acuarelas, óleos y formas caladas de Claudia Adrián, artista visual de Buenos Aires. Con una muestra en 3D para recorrer sala por sala." />
     <meta name="theme-color" content="#ffffff" />
+    <!-- Que el teléfono en modo oscuro no invierta los colores de las obras -->
+    <meta name="color-scheme" content="only light" />
+
+    <!-- La dirección del sitio está escrita entera en las etiquetas de abajo (canonical, og:url,
+         og:image y JSON-LD): con dominio propio hay que cambiarla en las cuatro. -->
+    <link rel="canonical" href="https://sergiomartellotti.github.io/ClaudiaAdrian/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Claudia Adrián" />
+    <meta property="og:title" content="Claudia Adrián, artista visual" />
+    <meta property="og:description" content="Tintas, acuarelas, óleos y formas caladas. Y una muestra en 3D para recorrer sala por sala." />
+    <meta property="og:url" content="https://sergiomartellotti.github.io/ClaudiaAdrian/" />
+    <meta property="og:image" content="https://sergiomartellotti.github.io/ClaudiaAdrian/compartir.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Dibujo de Claudia Adrián a medio pintar: la línea de tinta se llena de acuarela." />
+    <meta property="og:locale" content="es_AR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icono.png" />
+
+    <!-- La letra y el dibujo de la portada se piden de entrada, sin esperar al código. En el teléfono, la versión chica. -->
+    <link rel="preload" href="/node_modules/@fontsource-variable/truculenta/files/truculenta-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/obras/portada-tinta.webp" as="image" media="(min-width: 48rem)" />
+    <link rel="preload" href="/obras/portada-color.webp" as="image" media="(min-width: 48rem)" />
+    <link rel="preload" href="/obras/chicas/portada-tinta.webp" as="image" media="(max-width: 47.99rem)" />
+    <link rel="preload" href="/obras/chicas/portada-color.webp" as="image" media="(max-width: 47.99rem)" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Claudia Adrián",
+        "jobTitle": "Artista visual",
+        "alumniOf": "Universidad Nacional de las Artes (UNA)",
+        "homeLocation": "Buenos Aires, Argentina",
+        "url": "https://sergiomartellotti.github.io/ClaudiaAdrian/",
+        "sameAs": ["https://www.instagram.com/kauldi.adrian/"]
+      }
+    </script>
   </head>
   <body>
     <div id="raiz"></div>
+    <noscript>
+      <p style="margin: 48px 24px; font: 20px/1.4 sans-serif">
+        Claudia Adrián, artista visual. Tintas, acuarelas, óleos y formas caladas. Para ver este sitio hace falta activar JavaScript.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

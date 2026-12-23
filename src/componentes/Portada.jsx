@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ruta } from '../datos/obras.js';
+import { capas, ruta } from '../datos/obras.js';
 import { crearAcuarela } from '../acuarela/acuarela.js';
 
-const IMAGENES = {
-  tinta: ruta('portada-tinta.webp'),
-  color: ruta('portada-color.webp'),
-  silueta: ruta('portada-silueta.webp'),
-};
+const ALT = 'Acuarela de Claudia Adrián: una cara dormida entre hojas, ramas, semillas y animales.';
+const tactil = matchMedia('(pointer: coarse)').matches;
 
 // Primeras gotas, solas: [x, y, alcance, segundo en que caen]. Pintan cerca de la mitad
 // y paran ahí, entre la tinta y el color. El resto lo riega quien mira.
@@ -20,30 +17,39 @@ const PRIMERAS = [
   [0.71, 0.45, 60, 5.8],
 ];
 
+// El nombre engorda con la pintura, de 100 a 900, en 80 pasos. No va gradual porque cada peso nuevo
+// obliga al navegador a rearmar la letra: 60 veces por segundo le ocupaba medio procesador a un teléfono.
+const PASOS = 80;
+const pasoDe = (cubierto) => Math.round(Math.min(1, cubierto / 0.9) * PASOS);
+
 export default function Portada() {
   const lienzo = useRef(null);
   const agua = useRef(null);
   const anterior = useRef(null);
-  const [cubierto, setCubierto] = useState(0);
+  const [paso, setPaso] = useState(0);
   const [listo, setListo] = useState(false);
   const [sinLienzo, setSinLienzo] = useState(false);
 
   useEffect(() => {
     let vivo = true;
     let motor;
-    crearAcuarela(lienzo.current, IMAGENES, (c) => vivo && setCubierto(c))
+    let gotas = [];
+    crearAcuarela(lienzo.current, capas, (cubierto) => vivo && setPaso(pasoDe(cubierto)))
       .then((a) => {
         if (!vivo) return a?.destruir();
         if (!a) return setSinLienzo(true);
         motor = agua.current = a;
         setListo(true);
         const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        PRIMERAS.forEach(([x, y, alcance, t]) => a.gota(x, y, alcance, calma ? 0 : t));
-        if (calma) a.quieto();
+        if (calma) {
+          PRIMERAS.forEach(([x, y, alcance]) => a.gota(x, y, alcance));
+          a.quieto();
+        } else gotas = PRIMERAS.map(([x, y, alcance, t]) => setTimeout(() => a.gota(x, y, alcance), t * 1000));
       })
       .catch(() => vivo && setSinLienzo(true));
     return () => {
       vivo = false;
+      gotas.forEach(clearTimeout);
       motor?.destruir();
     };
   }, []);
@@ -59,47 +65,43 @@ export default function Portada() {
     mojar(e, 34);
   }
 
-  const peso = Math.round(100 + Math.min(1, cubierto / 0.9) * 800);
-
   return (
-    <header className="portada">
-      <nav className="menu" aria-label="Secciones">
-        <a href="#blanco-y-negro">Blanco y negro</a>
-        <a href="#color">Color</a>
-        <a href="#contacto">Contacto</a>
-        <a href="#muestra">Entrar a la muestra</a>
-      </nav>
-
-      <h1 className="portada__nombre" style={{ fontWeight: sinLienzo ? 900 : peso }}>
+    <div className="portada">
+      <h1 className="portada__nombre" style={{ fontWeight: sinLienzo ? 900 : 100 + paso * 10 }}>
         <span>Claudia</span> <span>Adrián</span>
       </h1>
 
-      <div className="portada__obra">
+      <div className={'portada__obra' + (sinLienzo ? ' portada__obra--foto' : '')}>
         {sinLienzo ? (
-          <img src={IMAGENES.color} alt="" />
+          <img src={capas.color} alt={ALT} />
         ) : (
           <canvas
             ref={lienzo}
             className={listo ? 'listo' : ''}
             role="img"
-            aria-label="Acuarela de Claudia Adrián: una cara dormida entre hojas, ramas, semillas y animales. La línea de tinta se va llenando de color."
+            aria-label={ALT + ' La línea de tinta se va llenando de color.'}
             onPointerMove={alMover}
             onPointerDown={(e) => mojar(e, 75)}
           />
         )}
       </div>
 
-      {!sinLienzo && (
-        <p className="portada__pista">
-          {cubierto > 0.8 ? (
-            <button type="button" onClick={() => agua.current?.secar()}>
-              Volver a la tinta
-            </button>
-          ) : (
-            'Pasá por el dibujo para pintarlo'
-          )}
-        </p>
-      )}
-    </header>
+      <div className="portada__texto">
+        <p className="portada__oficio">Artista visual. Tintas, acuarelas, óleos y formas caladas.</p>
+        {!sinLienzo && (
+          <p className="portada__pista">
+            {paso > pasoDe(0.8) ? (
+              <button type="button" onClick={() => agua.current?.secar()}>
+                Volver a la tinta
+              </button>
+            ) : tactil ? (
+              'Pasá el dedo por el dibujo para pintarlo'
+            ) : (
+              'Pasá por el dibujo para pintarlo'
+            )}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }

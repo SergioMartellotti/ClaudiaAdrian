@@ -1,18 +1,19 @@
-/* Dos mundos, una sola letra.
-   Tinta: papel blanco, Truculenta en su trazo más fino (100), como pluma.
-   Color: celeste de su óleo, Truculenta en negro macizo (900), como sus calados. */
+/* Dos mundos, una sola letra, siempre sobre papel blanco.
+   Tinta: Truculenta en su trazo más fino (100), como pluma.
+   Color: Truculenta en negro macizo (900), como sus calados, sobre una aguada celeste. */
 
 :root {
   --papel: #fff;
   --tinta: #000;
-  --celeste: #76bde6; /* del óleo azul, un poco más encendido */
   --naranja: #d9480f;
+  --amarillo: #f2b705; /* lo que se toca: el botón señalado y el texto elegido */
   /* Marco: en pantallas anchas la página entera se arma como en una ventana de 90rem
      (1440 px) centrada. --vw es el 1 % de ese marco y reemplaza a vw en todas las medidas,
      así todo crece junto y en la misma proporción. --fuera es lo que sobra a cada lado. */
   --vw: min(1vw, 0.9rem);
   --fuera: max(0px, (100vw - 90rem) / 2);
-  --borde: clamp(1.25rem, calc(3.4 * var(--vw)), 3.5rem);
+  /* Con el teléfono acostado, la cámara ocupa un costado: el margen la esquiva. */
+  --borde: max(clamp(1.25rem, calc(3.4 * var(--vw)), 3.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --margen: calc(var(--fuera) + var(--borde));
   --tope: 78svh; /* alto máximo de una obra: entra entera en la ventana, con su ficha */
   --f: 'Truculenta Variable', 'Trebuchet MS', sans-serif;
@@ -27,6 +28,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* el toque se nota en :active, no en una mancha gris */
 }
 body {
   margin: 0;
@@ -55,6 +57,7 @@ button {
   text-decoration: underline;
   text-decoration-thickness: 0.07em;
   text-underline-offset: 0.2em;
+  touch-action: manipulation;
 }
 button {
   padding: 0;
@@ -62,17 +65,77 @@ button {
   background: none;
   cursor: pointer;
 }
-a:hover,
-button:hover {
-  text-decoration-thickness: 0.16em;
+a:active,
+button:active {
+  opacity: 0.6;
+}
+.boton {
+  display: inline-block;
+  padding: 0.7rem 1.2rem 0.75rem;
+  background: var(--tinta);
+  color: #fff;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.15s var(--suave),
+    background-color 0.15s,
+    color 0.15s;
+}
+.boton:active {
+  opacity: 1;
+  transform: scale(0.97);
+}
+button,
+.boton,
+.cabecera a {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Solo con mouse: en el teléfono, el :hover queda pegado después de tocar. */
+@media (hover: hover) and (pointer: fine) {
+  a:hover,
+  button:hover {
+    text-decoration-thickness: 0.16em;
+  }
+  .boton:hover {
+    background: var(--amarillo);
+    color: var(--tinta);
+  }
 }
 :focus-visible {
   outline: 3px solid var(--naranja);
   outline-offset: 5px;
 }
+#contenido:focus-visible {
+  outline: none; /* recibe el foco al volver de la muestra, pero no es un control */
+}
 ::selection {
-  background: #f2b705;
+  background: var(--amarillo);
   color: #000;
+}
+/* Dos largos de un mismo texto. El corto va en el teléfono y también en ventanas bajas:
+   ahí el dibujo de la portada es más angosto y el botón largo le pisaría una hoja. */
+.corto {
+  display: none;
+}
+@media (max-width: 47.99rem), (max-height: 46rem) {
+  .largo {
+    display: none;
+  }
+  .corto {
+    display: inline;
+  }
+}
+/* Para lectores de pantalla */
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 figcaption,
 .ficha {
@@ -92,33 +155,87 @@ figcaption,
   height: auto;
 }
 
+/* ───────── Cabecera ─────────
+   Arriba de todo va sin fondo, sobre el papel de la portada. Más abajo, las mismas tarjetas
+   blancas que en la muestra: aparecen al subir y se corren al bajar. */
+
+.salto {
+  position: fixed;
+  z-index: 20;
+  top: calc(0.75rem + env(safe-area-inset-top));
+  left: var(--margen);
+  transition: none;
+}
+.salto:not(:focus) {
+  transform: translateY(-300%);
+}
+.cabecera {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: calc(clamp(0.75rem, calc(1.6 * var(--vw)), 1.5rem) + env(safe-area-inset-top)) var(--margen) 1.5rem;
+  pointer-events: none; /* entre el menú y el botón se puede seguir pintando */
+  transition: transform 0.28s var(--suave);
+}
+.cabecera > * {
+  pointer-events: auto;
+}
+.cabecera nav {
+  display: flex;
+  margin-left: -1rem; /* las palabras quedan sobre el margen y la tarjeta sobresale */
+  padding: 0 0.25rem;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.cabecera a {
+  padding: 0.55rem 0.75rem 0.6rem;
+  line-height: 1.3;
+  outline-offset: -2px;
+}
+.cabecera nav a {
+  text-decoration-color: transparent;
+}
+.cabecera nav a[aria-current] {
+  text-decoration-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cabecera nav a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.cabecera .boton {
+  padding-inline: 1.1rem;
+  outline-offset: 3px;
+}
+.cabecera--suelta nav,
+.cabecera--oculta nav {
+  background: #fff;
+  box-shadow: 0 2px 14px rgb(0 0 0 / 0.1);
+}
+.cabecera--oculta:not(:has(:focus-visible)) {
+  transform: translateY(-100%);
+}
+
 /* ───────── Portada ───────── */
 
 .portada {
+  --altura: max(100svh, 34rem);
+  --letra: clamp(4.5rem, min(calc(13 * var(--vw)), 21svh), 15rem); /* la del nombre */
+  --pie: max(6.6rem, 0.85 * var(--letra)); /* lo que el dibujo le deja: si no, el pie rayado lo toca */
+  --alto: min(var(--altura) - var(--pie), calc(100 * var(--vw)) / 1.469); /* el del dibujo */
   position: relative;
-  height: 100svh;
-  min-height: 34rem;
+  height: var(--altura);
   overflow: hidden;
 }
-.menu {
-  position: absolute;
-  z-index: 3;
-  top: clamp(1rem, calc(2.4 * var(--vw)), 2rem);
-  left: var(--margen);
-  display: flex;
-  gap: 1.5rem;
-}
-.menu a {
-  text-decoration-color: transparent;
-}
-.menu a:hover {
-  text-decoration-color: currentColor;
-}
 .portada__obra {
-  --alto: min(100svh - 6.6rem, calc(100 * var(--vw)) / 1.469);
   position: absolute;
   z-index: 2;
-  top: max(0rem, (100svh - 6.6rem - var(--alto)) / 2);
+  top: max(0rem, (var(--altura) - var(--pie) - var(--alto)) / 2);
   right: var(--fuera);
   height: var(--alto);
   aspect-ratio: 2160 / 1470;
@@ -126,6 +243,10 @@ figcaption,
 .portada__obra > * {
   width: 100%;
   height: 100%;
+}
+/* Sin 3D va la foto de la acuarela: así su papel blanco no tapa el nombre. */
+.portada__obra--foto {
+  mix-blend-mode: multiply;
 }
 .portada__obra canvas {
   opacity: 0;
@@ -136,22 +257,73 @@ figcaption,
 .portada__obra canvas.listo {
   opacity: 1;
 }
+/* La foto corta el dibujo a la derecha. Hasta 1440 px sigue de largo contra el borde de la ventana;
+   donde no llega al borde ese corte quedaría flotando, así que se deshace. */
+@media (min-width: 90.01rem), (max-height: 34rem) and (orientation: landscape) {
+  .portada__obra {
+    mask-image: linear-gradient(to left, transparent, #000 1.6%);
+  }
+}
 .portada__nombre {
   position: absolute;
   z-index: 1;
   left: calc(var(--margen) - 0.04em);
   bottom: 0.1em;
-  font-size: clamp(4.5rem, min(calc(13 * var(--vw)), 21svh), 15rem);
+  font-size: var(--letra);
   line-height: 0.82;
   white-space: nowrap;
   letter-spacing: -0.015em;
-  transition: font-weight 0.5s linear;
 }
-.portada__pista {
+.portada__texto {
   position: absolute;
   z-index: 3;
   right: var(--margen);
   bottom: 1.1rem;
+  text-align: right;
+}
+.portada__oficio {
+  max-width: 15em;
+  margin-left: auto;
+  font-size: clamp(1.25rem, 1rem + calc(0.7 * var(--vw)), 1.625rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.portada__pista {
+  margin-top: 0.3rem;
+}
+/* Teléfono y tablet parada: el inicio mide lo que ocupa (dibujo, nombre y presentación)
+   y ya asoma lo que sigue. */
+@media (max-width: 47.99rem), (orientation: portrait) {
+  .portada {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: calc(4.75rem + env(safe-area-inset-top)) var(--margen) 0;
+  }
+  .portada__obra {
+    position: static;
+    order: -1;
+    width: calc(100 * var(--vw));
+    height: auto;
+    margin-inline: calc(var(--borde) * -1);
+  }
+  .portada__nombre {
+    position: static;
+    margin: 1.5rem 0 0 -0.04em;
+    font-size: calc(17 * var(--vw));
+  }
+  .portada__texto {
+    position: static;
+    margin-top: 1.5rem;
+    text-align: left;
+  }
+  .portada__oficio {
+    margin-left: 0;
+    font-size: clamp(1.375rem, calc(2.6 * var(--vw)), 2rem);
+  }
+  .portada__pista {
+    margin-top: 0.6rem;
+  }
 }
 
 /* ───────── Blanco y negro ───────── */
@@ -181,7 +353,7 @@ figcaption,
 .tinta__brazo {
   grid-column: 2 / 8;
   grid-row: 1 / 3;
-  margin-top: clamp(3rem, min(calc(11.5 * var(--vw)), 21.7svh), 13rem);
+  margin-top: clamp(4.1rem, min(calc(14.67 * var(--vw)), 27.7svh), 18.7rem); /* debajo de «Blanco», sin cruzarlo */
   justify-self: center;
 }
 .tinta__frase {
@@ -225,39 +397,43 @@ blockquote p + p {
   padding-left: max(0px, var(--margen) - (100vw - 100%) / 2);
 }
 
-/* ───────── Color ───────── */
+/* ───────── Color ─────────
+   El celeste es solo la aguada de detrás del título: arranca con borde de acuarela y se aclara
+   hasta el papel. Las obras y sus textos van sobre blanco. */
 
 .color {
-  position: relative;
-  --agua: min(calc(19 * var(--vw)), 30svh);
-  margin-top: clamp(1rem, calc(2 * var(--vw)), 2.5rem); /* el agua empieza debajo de la obra, sin tocarla */
-  padding-top: calc(var(--agua) * 1.2);
-  background: linear-gradient(transparent calc(var(--agua) * 0.92), var(--celeste) calc(var(--agua) * 0.92));
+  --letra: min(46svh, (100vw - 2 * var(--borde)) / 1.62); /* la del título: «Color» mide 1,6 veces eso */
+  margin-top: clamp(3rem, calc(5 * var(--vw)), 5rem);
+  padding-top: calc(0.52 * var(--letra)); /* lo que la aguada sube por encima de la palabra */
   overflow-x: clip;
-}
-.color::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--agua) * 1.005);
-  background: url('/obras/aguada-celeste.webp') center / 100% 100% no-repeat;
 }
 .color > * {
   position: relative;
 }
 .color__titulo {
   z-index: 0;
-  padding: 0 var(--margen);
-  font-size: clamp(7rem, min(calc(33 * var(--vw)), 46svh), 42rem);
+  margin-left: calc(var(--margen) - 0.04em);
+  font-size: var(--letra);
   font-weight: 900;
   line-height: 0.74;
   letter-spacing: -0.03em;
-  margin-left: -0.04em;
+}
+/* La aguada se mide con la letra, así acompaña a la palabra en cualquier pantalla.
+   En el teléfono es más ancha que la ventana y va de borde a borde. */
+.color__titulo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -0.6em;
+  left: -0.62em;
+  width: 2.65em;
+  height: 1.54em;
+  background: url('/obras/aguada-celeste.webp') center / 100% 100% no-repeat;
 }
 
 .monton {
   z-index: 1;
-  margin-top: calc(-7 * var(--vw));
+  margin-top: calc(0.2 * var(--letra)); /* la obra empieza donde la aguada ya es papel */
   padding: 0 var(--margen);
 }
 .monton__caja {
@@ -274,12 +450,12 @@ blockquote p + p {
   height: auto;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 0.5cqw 0.35cqw rgb(12 50 78 / 0.34));
+  filter: drop-shadow(0 0.5cqw 0.35cqw rgb(0 0 0 / 0.3));
   transition: transform 0.7s var(--suave);
 }
 .monton__caja img.en-mano {
   transition: none;
-  filter: drop-shadow(0 1.4cqw 1cqw rgb(12 50 78 / 0.34));
+  filter: drop-shadow(0 1.4cqw 1cqw rgb(0 0 0 / 0.3));
 }
 @supports (animation-timeline: --x) {
   @media (prefers-reduced-motion: no-preference) {
@@ -330,7 +506,7 @@ blockquote p + p {
 .totem {
   width: auto;
   height: var(--h);
-  filter: drop-shadow(0 0.9svh 0.7svh rgb(12 50 78 / 0.3));
+  filter: drop-shadow(0 0.9svh 0.7svh rgb(0 0 0 / 0.28));
 }
 .totem--izq {
   height: calc(var(--h) * 0.76);
@@ -349,7 +525,7 @@ blockquote p + p {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   column-gap: 1.5rem;
-  padding: clamp(5rem, calc(10 * var(--vw)), 11rem) var(--margen) clamp(4rem, calc(8 * var(--vw)), 8rem);
+  padding: clamp(5rem, calc(10 * var(--vw)), 11rem) var(--margen) 0;
 }
 .montoncito img {
   width: 100%;
@@ -367,24 +543,39 @@ blockquote p + p {
   width: min(100%, calc(var(--tope) * 1800 / 1274));
 }
 .montoncito--vegetal figcaption {
-  margin-left: 46%;
+  margin-left: auto;
+  text-align: right;
 }
-/* La foto corta las ramas en el borde izquierdo: apoyada contra el borde del marco, siguen de largo. */
 .montoncito--vida {
   grid-column: 1 / 11;
-  width: min(100% + var(--borde), calc(var(--tope) * 1800 / 1374));
-  margin: clamp(2rem, calc(2 * var(--vw)), 3rem) 0 0 calc(var(--borde) * -1);
+  width: min(100%, calc(var(--tope) * 1800 / 1374));
+  margin-top: clamp(2rem, calc(2 * var(--vw)), 3rem);
 }
-.montoncito--vida figcaption {
-  margin-left: 52%;
-}
+
+/* ───────── Óleos ─────────
+   El título acompaña a la izquierda mientras pasan los cuadros. */
 
 .oleos {
   display: grid;
-  justify-items: center;
-  gap: clamp(3rem, calc(7 * var(--vw)), 7rem);
-  padding: clamp(4rem, calc(8 * var(--vw)), 8rem) var(--margen) 0;
-  background: var(--papel);
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 1.5rem;
+  padding: clamp(5rem, calc(10 * var(--vw)), 11rem) var(--margen) 0;
+}
+.oleos__titulo {
+  grid-column: 1 / 5;
+  position: sticky;
+  top: 6.5rem;
+  align-self: start;
+  margin-left: -0.04em;
+  font-size: clamp(3.5rem, calc(8 * var(--vw)), 7.5rem);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.oleos__cuadros {
+  grid-column: 5 / 13;
+  display: grid;
+  gap: clamp(3rem, calc(6 * var(--vw)), 6rem);
 }
 .oleos figure {
   width: min(100%, calc(var(--tope) * var(--r)));
@@ -403,6 +594,7 @@ blockquote p + p {
   .color {
     --caja: min(calc(74svh * 1080 / 853), calc(56 * var(--vw)));
     --hueco: 3rem;
+    --letra: min(46svh, (100 * var(--vw) - 2 * var(--borde) - var(--hueco) - var(--caja)) / 1.62);
     display: grid;
     grid-template-columns: var(--margen) minmax(0, 1fr) var(--hueco) var(--caja) var(--margen);
   }
@@ -415,8 +607,7 @@ blockquote p + p {
   .color__titulo {
     grid-column: 2;
     grid-row: 1;
-    padding: 0;
-    font-size: min(46svh, (100 * var(--vw) - 2 * var(--borde) - var(--hueco) - var(--caja)) / 1.62);
+    margin-left: -0.04em;
   }
   .monton__texto {
     grid-column: 2;
@@ -424,7 +615,7 @@ blockquote p + p {
     align-self: end;
     display: block;
     max-width: 34rem;
-    margin: 2rem 0 0;
+    margin: max(2rem, 0.2 * var(--letra)) 0 0;
   }
   .monton__texto .ficha {
     margin-top: 1.2em;
@@ -459,6 +650,51 @@ blockquote p + p {
   }
 }
 
+/* ───────── Invitación a la muestra ───────── */
+
+.invitacion {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 1.5rem;
+  padding: clamp(5rem, calc(10 * var(--vw)), 10rem) var(--margen) 0;
+}
+.invitacion__foto {
+  grid-column: 1 / -1;
+  overflow: hidden;
+}
+.invitacion__foto:active {
+  opacity: 1;
+}
+.invitacion__foto img {
+  width: 100%;
+  height: auto;
+  transition: transform 1.2s var(--suave);
+}
+@media (hover: hover) and (pointer: fine) {
+  .invitacion__foto:hover img {
+    transform: scale(1.03); /* como dar un paso hacia la puerta */
+  }
+}
+.invitacion h2 {
+  grid-column: 1 / 8;
+  grid-row: 2 / 4;
+  margin: 0.32em 0 0 -0.04em;
+  font-size: clamp(3rem, calc(7.4 * var(--vw)), 8rem);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.invitacion p {
+  grid-column: 8 / 13;
+  margin-top: clamp(1.5rem, calc(2.6 * var(--vw)), 2.4rem);
+  text-wrap: pretty;
+}
+.invitacion .boton {
+  grid-column: 8 / 13;
+  justify-self: start;
+  margin-top: 1.2rem;
+}
+
 /* ───────── Contacto ───────── */
 
 .contacto {
@@ -475,50 +711,51 @@ blockquote p + p {
 .contacto__datos {
   grid-column: 8 / 13;
 }
-.contacto__datos h2 {
+.contacto__nombre {
   font-size: clamp(3rem, calc(7.4 * var(--vw)), 8rem);
   font-weight: 100;
   line-height: 0.86;
   letter-spacing: -0.02em;
   margin: 0 0 0.35em -0.04em;
 }
-.contacto__datos p + p {
+.contacto__datos p {
+  text-wrap: pretty;
+}
+.contacto__datos p + p + p {
   margin-top: 1rem;
 }
 
 /* ───────── Teléfono ───────── */
 
 @media (max-width: 47.99rem) {
-  .menu {
-    gap: 1.1rem;
+  .cabecera {
+    font-size: 1.0625rem;
+    white-space: nowrap;
   }
-  .portada__obra {
-    --nombre: min(calc(27 * var(--vw)), 17svh);
-    --alto: min(calc(100 * var(--vw)) / 1.469, 100svh - 9rem - 1.64 * var(--nombre));
-    top: calc(4.5rem + (100svh - 9rem - 1.64 * var(--nombre) - var(--alto)) / 2);
-    right: auto;
-    left: 50%;
-    translate: -50% 0;
+  .cabecera nav {
+    margin-left: -0.75rem;
+  }
+  .cabecera a {
+    padding: 0.7rem 0.5rem;
+  }
+  .cabecera .boton {
+    padding-inline: 0.85rem;
   }
   .portada__nombre {
-    font-size: min(calc(27 * var(--vw)), 17svh);
-    bottom: 2.6rem;
+    font-size: calc(27 * var(--vw));
   }
   .portada__nombre span {
     display: block;
   }
   .portada__pista {
-    left: var(--margen);
-    right: auto;
-    bottom: 0.9rem;
-    font-size: 1rem;
+    font-size: 1.0625rem;
   }
   .tinta__titulo {
     font-size: calc(29 * var(--vw));
   }
   .tinta__brazo {
     grid-column: 1 / -1;
-    margin: calc(50 * var(--vw)) 0 0;
+    margin: calc(52 * var(--vw)) 0 0;
   }
   .tinta__frase {
     grid-column: 1 / -1;
@@ -537,11 +774,8 @@ blockquote p + p {
     grid-column: 7 / -1;
   }
   .tinta__selva {
-    margin-top: 7.5rem;
+    margin-top: 4rem;
     overflow-x: clip;
-  }
-  .monton {
-    margin-top: calc(3 * var(--vw));
   }
   .monton__texto {
     display: block;
@@ -549,12 +783,10 @@ blockquote p + p {
   .monton__texto .ficha {
     margin-top: 1rem;
   }
-  .monton__pista {
-    display: none;
-  }
   .monton__caja {
-    width: 118%;
-    margin-left: -9%;
+    --ancho: min(118%, calc(80svh * 1080 / 853)); /* con el teléfono acostado manda el alto */
+    width: var(--ancho);
+    margin-left: calc((100% - var(--ancho)) / 2);
   }
   .totems {
     display: flex;
@@ -592,11 +824,30 @@ blockquote p + p {
     width: 100%;
     margin: 0;
   }
-  .montoncito figcaption {
+  .montoncito--vegetal figcaption {
     margin-left: 0;
+    text-align: left;
   }
   .montoncitos__frase {
     margin: 3rem 0;
+  }
+  .oleos__titulo {
+    grid-column: 1 / -1;
+    position: static;
+    font-size: calc(23 * var(--vw));
+  }
+  .oleos__cuadros {
+    grid-column: 1 / -1;
+    margin-top: 2rem;
+  }
+  .invitacion h2,
+  .invitacion p,
+  .invitacion .boton {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .invitacion h2 {
+    font-size: calc(19 * var(--vw));
   }
   .contacto__obra,
   .contacto__datos {
@@ -604,6 +855,60 @@ blockquote p + p {
   }
   .contacto__datos {
     margin-top: 3rem;
+  }
+}
+
+/* ───────── Teléfono acostado y ventanas muy bajas ─────────
+   Hay poco alto: el nombre va a la izquierda y el dibujo, entero, a la derecha. */
+
+@media (max-height: 34rem) and (orientation: landscape) {
+  .portada {
+    --altura: max(100svh, 19rem);
+    --alto: min(var(--altura) - 4.9rem, calc(60 * var(--vw)) / 1.469);
+    display: grid;
+    grid-template: 1fr auto / 1fr auto;
+    column-gap: 1.25rem;
+    height: auto;
+    min-height: var(--altura);
+    padding: calc(3.9rem + env(safe-area-inset-top, 0px)) var(--margen) 1rem;
+  }
+  .portada__obra {
+    position: static;
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    width: auto;
+    height: var(--alto);
+    margin: 0;
+  }
+  .portada__nombre {
+    position: static;
+    align-self: end;
+    margin: 0 0 0 -0.04em;
+    /* «Claudia» mide 2,4 veces la letra: ocupa lo que deja libre el dibujo */
+    font-size: min(27svh, (100 * var(--vw) - 2 * var(--borde) - 1.25rem - var(--alto) * 1.469) / 2.4);
+  }
+  .portada__nombre span {
+    display: block;
+  }
+  .portada__texto {
+    position: static;
+    margin-top: 0.9rem;
+    text-align: left;
+  }
+  .portada__oficio {
+    margin-left: 0;
+    font-size: 1.125rem;
+  }
+  .portada__pista {
+    margin-top: 0.3rem;
+    font-size: 1rem;
+  }
+}
+
+/* Con el dedo las piezas del montón no se arrastran (se desplaza la página): tampoco se promete. */
+@media not all and (hover: hover) and (pointer: fine) {
+  .monton__pista {
+    display: none;
   }
 }
 
@@ -615,5 +920,8 @@ blockquote p + p {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+  .invitacion__foto img {
+    transform: none !important;
   }
 }

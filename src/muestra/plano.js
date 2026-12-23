@@ -27,7 +27,7 @@ const HOJA = [0.12 * AMPLIADO, 0.17 * AMPLIADO];
 function boceto(t, id, x) {
   const r = t.ancho / t.alto;
   const alto = Math.min(HOJA[1] * 0.92, (HOJA[0] * 0.9) / r); // el dibujo, con un poco de papel alrededor
-  return tinta(t, { id, x, y: 1.6, alto, hoja: HOJA, pista: 'Acercate más con la rueda o pellizcando.' });
+  return tinta(t, { id, x, y: 1.6, alto, hoja: HOJA, pista: { mouse: 'Acercate más con la rueda.', dedo: 'Acercate más pellizcando.' } });
 }
 
 /** Tabique bajo para las obras chicas, para que no se pierdan en una pared grande. */
@@ -68,7 +68,7 @@ export const paredes = [
       },
       {
         id: 'acuarela', tipo: 'papel', agua: true, r: 2160 / 1470, x: 0.2, y: 1.75, alto: 1.35, marco: '#0b0b0b', aire: 0.1,
-        ficha: 'Acuarela y tinta', pista: 'Pasá por encima para pintarla.',
+        ficha: 'Acuarela y tinta', pista: { mouse: 'Pasá por encima para pintarla.', dedo: 'Pasá el dedo para pintarla.' },
         alt: 'Acuarela: una cara dormida entre hojas, ramas, semillas y animales. La línea se llena de color.',
       },
       {
@@ -107,7 +107,7 @@ export const paredes = [
         ficha: 'Acuarela y tinta',
         alt: 'Acuarela en azules, verdes y violetas: una cara dormida entre ramas, hojas, flores y una mano rosada.',
       },
-      tinta(tintas.fugacidad, { id: 'fugacidad', x: 3.05, y: 1.65, alto: 0.78, aire: 0.08 }),
+      tinta(tintas.fugacidad, { id: 'fugacidad', pie: 70, x: 3.05, y: 1.65, alto: 0.78, aire: 0.08 }),
     ],
   },
 

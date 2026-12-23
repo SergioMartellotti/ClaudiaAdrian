@@ -26,8 +26,8 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
 
   let sucio = true;
   let terminado = false;
-  const sala = await construirSala(renderer, { alAvanzar, chico, alCambiar: () => (sucio = true) });
-  const { obras, marca, motor } = sala;
+  const sala = await construirSala(renderer, { alAvanzar, chico });
+  const { obras, marca, agua } = sala;
 
   const yo = { ...ENTRADA };
   const mira = { giro: 0, cabeceo: 0 }; // lo que falta girar
@@ -55,7 +55,11 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
   function frenteA(id) {
     const o = obras.get(id);
     const t = Math.tan((camara.fov * Math.PI) / 360);
-    const d = Math.max((o.h * 1.44) / 2 / t, (o.w * 1.12) / 2 / (t * camara.aspect), o.hoja ? 0.64 : 1.2);
+    // El menú y el cartel ocupan unos 150 px (`pie`: lo que suma un cartel más largo).
+    // Con el teléfono acostado hay que alejarse más para que no tapen la obra.
+    const alto = lienzo.clientHeight;
+    const aire = Math.max(1.44, alto / Math.max(150, alto - 150 - (o.pie ?? 0)));
+    const d = Math.max((o.h * aire) / 2 / t, (o.w * 1.12) / 2 / (t * camara.aspect), o.hoja ? 0.64 : 1.2);
     const s = SALAS[salaDe(o.centro.z + o.normal.z * 0.5)];
     const fondo = Math.abs(o.normal.x) > 0.5 ? s.x * 2 : s.desde - s.hasta;
     const p = o.centro.clone().addScaledVector(o.normal, Math.min(d, fondo - AIRE));
@@ -165,10 +169,8 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
   const cercaDe = (id, d) => Math.hypot(obras.get(id).centro.x - yo.x, obras.get(id).centro.z - yo.z) < d;
 
   function mojar(alcance) {
-    const t = rayo.intersectObject(sala.dibujoAgua, false)[0];
-    if (!t || !motor) return false;
-    motor.gota(t.uv.x, 1 - t.uv.y, alcance);
-    return true;
+    const t = rayo.intersectObject(sala.cuadroDeAgua, false)[0];
+    if (t) agua.gota(t.uv.x, 1 - t.uv.y, alcance);
   }
 
   function alBajar(e) {
@@ -320,17 +322,18 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
       }
     }
 
-    if (!sucio) return;
-    sucio = false;
-
     // Las primeras gotas caen al entrar a la sala de las tintas
-    if (!regada && motor && yo.z < -2) {
+    if (!regada && yo.z < -2) {
       regada = true;
       [[0.165, 0.565, 60, 0.3], [0.52, 0.42, 70, 0.9], [0.46, 0.75, 70, 1.7], [0.64, 0.27, 75, 2.4], [0.71, 0.45, 60, 3.2]].forEach(
-        ([x, y, a, t]) => motor.gota(x, y, a, calma ? 0 : t),
+        ([x, y, a, t]) => agua.gota(x, y, a, calma ? 0 : t),
       );
-      if (calma) motor.quieto();
+      if (calma) agua.quieto();
     }
+
+    if (sala.correrAgua()) sucio = true;
+    if (!sucio) return;
+    sucio = false;
 
     camara.position.set(yo.x, yo.y, yo.z);
     camara.rotation.set(yo.cabeceo, yo.giro, 0);
@@ -346,6 +349,7 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
     [lienzo, 'pointerup', alSoltar],
     [lienzo, 'pointercancel', alSoltar],
     [lienzo, 'wheel', alRodar, { passive: false }],
+    [lienzo, 'webglcontextrestored', () => { sucio = true; }], // el teléfono soltó la placa de video y la devolvió
     [window, 'keydown', alTeclear],
     [window, 'keyup', alTeclear],
     [window, 'blur', soltarTeclas],
@@ -361,9 +365,7 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
       const angosta = camara.aspect < 1.1;
       ir(i === 1 ? { x: 0, y: OJOS, z: -1.1, giro: 0, cabeceo: 0 } : { x: 0, y: OJOS, z: angosta ? -10.4 : -11.4, giro: 0, cabeceo: 0 });
     },
-    secar() {
-      motor?.secar();
-    },
+    secar: agua.secar,
     destruir() {
       terminado = true;
       cancelAnimationFrame(pedido);

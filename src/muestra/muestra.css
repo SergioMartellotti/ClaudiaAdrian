@@ -5,6 +5,22 @@
   inset: 0;
   background: #f4f4f4;
   overflow: hidden;
+  outline: none; /* recibe el foco al entrar, pero no es un control */
+}
+/* Mientras carga se ve la foto de la entrada, con el mismo encuadre que la sala: el alto manda
+   (visita.js, encuadrar). En las proporciones del medio el encuadre es otro y no va foto. */
+@media (min-aspect-ratio: 27/20) {
+  .muestra {
+    background: #e9e9e9 url('/muestra/entrada.webp') center / auto 100% no-repeat;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .muestra {
+    background: #e9e9e9 url('/muestra/entrada-alta.webp') center / auto 100% no-repeat;
+  }
+}
+.muestra :focus-visible {
+  outline-color: var(--tinta); /* se distingue igual en la sala blanca y en la celeste */
 }
 .muestra canvas {
   position: absolute;
@@ -23,8 +39,12 @@
 .muestra__espera {
   position: absolute;
   left: var(--margen);
-  bottom: 1.5rem;
+  bottom: calc(clamp(1rem, 2vw, 1.75rem) + env(safe-area-inset-bottom));
+  padding: 0.7rem 1rem 0.75rem;
+  background: #fff;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 14px rgb(0 0 0 / 0.16);
 }
 
 .muestra__menu {
@@ -34,28 +54,38 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.5rem;
-  padding: clamp(1rem, 2vw, 1.75rem) var(--margen);
+  padding: calc(clamp(0.75rem, calc(1.6 * var(--vw)), 1.5rem) + env(safe-area-inset-top)) var(--margen) 0;
   pointer-events: none;
 }
 .muestra__menu nav,
 .muestra__menu > a {
-  display: flex;
-  gap: 1.5rem;
-  padding: 0 1rem;
   background: #fff;
   box-shadow: 0 2px 14px rgb(0 0 0 / 0.1);
+  pointer-events: auto;
+}
+.muestra__menu nav {
+  display: flex;
+  margin-left: -1rem; /* como en la página: las palabras quedan sobre el margen */
+  padding: 0 0.25rem;
 }
 .muestra__menu button,
 .muestra__menu > a {
-  padding-block: 0.55rem 0.6rem;
+  padding: 0.55rem 0.75rem 0.6rem;
   line-height: 1.3;
+  outline-offset: -2px;
   text-decoration-color: transparent;
-  pointer-events: auto;
 }
-.muestra__menu button:hover,
-.muestra__menu a:hover,
+.muestra__menu > a {
+  padding-inline: 1.1rem;
+}
 .muestra__menu [aria-current] {
   text-decoration-color: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .muestra__menu button:hover,
+  .muestra__menu a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 .muestra__pie {
@@ -65,24 +95,22 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 0 var(--margen) clamp(1rem, 2vw, 1.75rem);
+  padding: 0 var(--margen) calc(clamp(1rem, 2vw, 1.75rem) + env(safe-area-inset-bottom));
   pointer-events: none;
 }
 .muestra__pie > * {
   pointer-events: auto;
 }
-.cartel,
-.muestra__ayuda {
+.cartel {
   max-width: 30rem;
   padding: 0.7rem 1rem 0.75rem;
   background: #fff;
-  font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem);
+  font-size: clamp(1.0625rem, 0.95rem + calc(0.35 * var(--vw)), 1.25rem);
   line-height: 1.3;
   text-wrap: pretty;
   box-shadow: 0 2px 14px rgb(0 0 0 / 0.16);
 }
-.cartel p + p,
-.cartel button {
+.cartel p + p {
   margin-top: 0.3rem;
 }
 .muestra__paso {
@@ -90,50 +118,59 @@
   flex-shrink: 0;
   gap: 0.5rem;
 }
-.boton {
-  padding: 0.7rem 1.2rem 0.75rem;
-  background: #000;
-  color: #fff;
-  line-height: 1.3;
-  text-decoration: none;
-}
-.boton:hover {
-  background: #333;
-}
-.boton:active {
-  translate: 0 1px;
+.muestra__paso .boton {
+  outline-offset: 3px;
 }
 
 @media (max-width: 47.99rem) {
   .muestra__menu {
-    padding-inline: 0.75rem;
     font-size: 1.0625rem;
     white-space: nowrap;
   }
   .muestra__menu nav {
-    gap: 0.9rem;
+    margin-left: -0.75rem;
   }
-  .muestra__menu nav,
+  .muestra__menu button,
   .muestra__menu > a {
-    padding-inline: 0.75rem;
+    padding: 0.7rem 0.5rem;
   }
-  .muestra__menu > a span {
-    display: none;
-  }
-  .muestra__menu > a::after {
-    content: 'Página';
+  .muestra__menu > a {
+    padding-inline: 0.85rem;
   }
   .muestra__pie {
     flex-direction: column;
     align-items: stretch;
     gap: 0.5rem;
   }
-  .cartel,
-  .muestra__ayuda {
+  .cartel {
     max-width: none;
   }
-  .boton {
+  .muestra__paso .boton {
     flex: 1;
+  }
+}
+/* Teléfono acostado y ventanas bajas: el cartel y los botones en una sola línea, debajo de la obra. */
+@media (max-height: 48rem) and (orientation: landscape) {
+  .muestra__pie {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  .cartel {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    max-width: none;
+    padding: 0.5rem 0.8rem 0.55rem;
+    font-size: 0.9375rem;
+  }
+  .cartel p + p {
+    margin-top: 0;
+  }
+  .muestra__paso .boton {
+    flex: none;
+    padding-block: 0.6rem 0.65rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -3,8 +3,8 @@
 
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { ruta } from '../datos/obras.js';
-import { crearAcuarela } from '../acuarela/acuarela.js';
+import { capas, ruta } from '../datos/obras.js';
+import { crearAgua, PINTURA } from '../acuarela/acuarela.js';
 import { ALTO, VANO, SALAS, PUERTAS, TABIQUE, paredes } from './plano.js';
 
 const FUENTE = '"Truculenta Variable", "Trebuchet MS", sans-serif';
@@ -90,7 +90,7 @@ function partir(texto, largo) {
   return r;
 }
 
-export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
+export async function construirSala(renderer, { alAvanzar, chico }) {
   const escena = new THREE.Scene();
   escena.background = new THREE.Color('#f4f4f4');
   const obras = new Map(); // id → { ...datos, w, h, centro, normal, grupo }
@@ -105,6 +105,14 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
     return t;
   }
 
+  /** La imagen redibujada, con un máximo de píxeles por lado. */
+  function conTope(i, tope) {
+    const k = Math.min(1, tope / Math.max(i.naturalWidth, i.naturalHeight));
+    const [c, x] = lienzo(i.naturalWidth * k, i.naturalHeight * k);
+    x.drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  }
+
   // ── Imágenes y letra ──
   const nombres = new Set();
   for (const p of paredes)
@@ -112,12 +120,13 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
       if (o.img) nombres.add(o.img);
       o.partes?.forEach((q) => nombres.add(q.img));
     }
+  // En el teléfono las fotos van en una versión de 1024 px (public/obras/chicas): pesan la mitad.
+  const version = (n) => ruta(chico && n.endsWith('.webp') ? 'chicas/' + n : n);
   const imgs = {};
   let hechas = 0;
   await Promise.all([
     ...[...nombres].map(async (n) => {
-      // En el teléfono las fotos van en una versión de 1024 px (public/obras/chicas): pesan la mitad.
-      imgs[n] = await cargarImagen(ruta(chico && n.endsWith('.webp') ? 'chicas/' + n : n));
+      imgs[n] = await cargarImagen(version(n));
       alAvanzar?.(++hechas / nombres.size);
     }),
     ...[100, 400, 800, 900].map((p) => document.fonts.load(`${p} 40px "Truculenta Variable"`, 'Claudia Adrián')),
@@ -127,11 +136,7 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
   function texturaDe(n) {
     if (texturas[n]) return texturas[n];
     const i = imgs[n];
-    if (!n.endsWith('.svg')) return (texturas[n] = aTextura(i));
-    const k = Math.min(1, (chico ? 1500 : 2048) / Math.max(i.naturalWidth, i.naturalHeight));
-    const [c, x] = lienzo(i.naturalWidth * k, i.naturalHeight * k);
-    x.drawImage(i, 0, 0, c.width, c.height);
-    return (texturas[n] = aTextura(c));
+    return (texturas[n] = aTextura(n.endsWith('.svg') ? conTope(i, chico ? 1500 : 2048) : i));
   }
 
   /** Letras de vinilo sobre la pared. Se da el ancho total o el cuerpo, en metros. */
@@ -217,7 +222,7 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
     return aTextura(c);
   }
 
-  let agua = null; // material del cuadro que se pinta
+  let cuadroDeAgua = null; // el que se pinta
 
   // ── Luz de cada pared ──
   function mapaDeLuz(p) {
@@ -343,7 +348,7 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
         borde.renderOrder = 1; // siempre encima de la acuarela
         g.add(borde);
       }
-      if (o.agua) agua = { mat, dibujo };
+      if (o.agua) cuadroDeAgua = dibujo;
       else mat.map = texturaDe(o.img);
       return [fw, fh];
     },
@@ -402,7 +407,8 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
       grupo.add(g);
       const [fw, fh] = colgar[o.tipo](g, o, o.alto * o.r, o.alto);
 
-      const f = vinilo({ texto: partir(o.ficha, 25), peso: 450, cuerpo: o.hoja ? 0.019 : 0.062, alto: 1.2 });
+      // La letra acompaña al cuadro: a los chicos se los mira de cerca y una ficha grande no entraría
+      const f = vinilo({ texto: partir(o.ficha, 25), peso: 450, cuerpo: o.hoja ? 0.019 : Math.min(0.062, fh * 0.04), alto: 1.2 });
       const fx = o.x + fw / 2 + (o.hoja ? 0.04 : 0.14);
       f.malla.position.set(fx + f.w / 2, o.y - fh / 2 + f.h / 2, 0.006);
       if (fx + f.w < m) grupo.add(f.malla);
@@ -594,27 +600,51 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
   marca.visible = false;
   escena.add(marca);
 
-  // ── La acuarela que se pinta: el motor dibuja en un lienzo aparte y el cuadro lo muestra ──
-  const hoja = document.createElement('canvas');
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  hoja.style.cssText = `position:fixed;left:0;top:0;width:${(chico ? 1100 : 1700) / dpr}px;aspect-ratio:2160/1470;visibility:hidden;pointer-events:none`;
-  document.body.append(hoja);
-  let texAgua = null;
-  const motor = await crearAcuarela(
-    hoja,
-    { tinta: ruta('portada-tinta.webp'), color: ruta('portada-color.webp'), silueta: ruta('portada-silueta.webp') },
-    null,
-    () => {
-      if (texAgua) texAgua.needsUpdate = true;
-      alCambiar();
+  // ── La acuarela que se pinta ──
+  // El mismo shader de la portada, directo sobre el cuadro. Antes se dibujaba en un lienzo oculto
+  // y se copiaba como textura: en Edge la copia no se actualizaba y el cuadro quedaba siempre en tinta.
+  const imagenes = await Promise.all([capas.tinta, capas.color, capas.silueta].map(cargarImagen));
+  const agua = crearAgua(imagenes[0], imagenes[2]);
+  const [tinta, color, silueta] = imagenes.map((img) => {
+    // En una tableta llega la imagen grande, la de la portada: se achica para no gastar memoria de más
+    const t = aTextura(chico && img.naturalWidth > 1080 ? conTope(img, 1080) : img);
+    t.colorSpace = THREE.NoColorSpace; // el shader hace la cuenta con los colores tal como vienen
+    t.flipY = false;
+    return t;
+  });
+  const llegada = new THREE.DataTexture(agua.llegada, agua.W, agua.H, THREE.RedFormat, THREE.FloatType);
+  const pintura = new THREE.ShaderMaterial({
+    transparent: true,
+    premultipliedAlpha: true,
+    depthWrite: false,
+    uniforms: {
+      tinta: { value: tinta }, color: { value: color }, silueta: { value: silueta }, llegada: { value: llegada },
+      grilla: { value: new THREE.Vector2(agua.W, agua.H) }, ahora: { value: 0 },
     },
-  );
-  agua.mat.map = texAgua = aTextura(motor ? hoja : await cargarImagen(ruta('portada-color.webp')));
-  agua.mat.needsUpdate = true;
+    vertexShader: `varying vec2 vUv;
+      void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `${PINTURA}
+      varying vec2 vUv;
+      void main(){
+        vec4 p = acuarela(vec2(vUv.x, 1.0 - vUv.y));
+        gl_FragColor = sRGBTransferEOTF(vec4(p.rgb, 1.0)); // a luz lineal, para que el piso también la refleje bien
+        #include <colorspace_fragment>
+        gl_FragColor *= p.a;
+      }`,
+  });
+  cuadroDeAgua.material = pintura;
+  let vista = -1; // versión del mapa que ya está en la placa
 
   return {
-    escena, obras, tocables, piso, marca, motor,
-    dibujoAgua: agua.dibujo,
+    escena, obras, tocables, piso, marca, agua, cuadroDeAgua,
+    /** Pone al día la acuarela. Devuelve si cambió algo y hay que volver a dibujar. */
+    correrAgua() {
+      if (vista === agua.version && !agua.corre()) return false;
+      if (vista !== agua.version) llegada.needsUpdate = true;
+      vista = agua.version;
+      pintura.uniforms.ahora.value = agua.ahora();
+      return true;
+    },
     /** El nombre va al costado de la puerta, o arriba si la ventana es angosta. */
     ubicarNombre(angosta) {
       escena.traverse((o) => {
@@ -622,9 +652,8 @@ export async function construirSala(renderer, { alAvanzar, alCambiar, chico }) {
       });
     },
     destruir() {
-      motor?.destruir();
-      hoja.remove();
       piso.dispose();
+      [tinta, color, silueta, llegada].forEach((t) => t.dispose());
       escena.traverse((o) => {
         o.geometry?.dispose();
         for (const mt of [o.material].flat()) {

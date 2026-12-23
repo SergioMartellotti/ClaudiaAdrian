@@ -3,7 +3,7 @@ import Obra from './Obra.jsx';
 
 export default function BlancoYNegro() {
   return (
-    <section className="tinta" id="blanco-y-negro" aria-labelledby="t-tinta">
+    <section className="tinta" id="blanco-y-negro" aria-labelledby="t-tinta" data-seccion="blanco-y-negro">
       <h2 id="t-tinta" className="tinta__titulo">
         Blanco <span>y negro</span>
       </h2>

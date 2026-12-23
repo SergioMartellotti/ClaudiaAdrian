@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import piezas from '../datos/piezas.json';
 import { ruta } from '../datos/obras.js';
 
@@ -24,22 +24,27 @@ export default function Monton() {
   const orden = useRef(piezas.length);
   const [corridas, setCorridas] = useState({}); // id → [x, y] en píxeles
 
-  // Mapa de transparencia de cada pieza, para agarrar la madera y no el aire de alrededor.
-  function alCargar(i, img) {
+  // Mapa de transparencia de una pieza, para agarrar la madera y no el aire de alrededor.
+  // Se calcula recién cuando el mouse le pasa por encima: en el teléfono no hace falta nunca.
+  function alfaDe(img) {
+    const i = img.dataset.i;
+    if (alfas.current[i] || !img.naturalWidth) return alfas.current[i];
     const c = document.createElement('canvas');
     c.width = 64;
     c.height = Math.max(1, Math.round((64 * img.naturalHeight) / img.naturalWidth));
     const x = c.getContext('2d', { willReadFrequently: true });
     x.drawImage(img, 0, 0, c.width, c.height);
-    alfas.current[i] = { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data };
+    return (alfas.current[i] = { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data });
   }
 
   function piezaEn(x, y) {
-    const imgs = [...caja.current.querySelectorAll('img')].sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0));
+    // De arriba hacia abajo: a igual altura, la última de la lista es la que se ve encima
+    const imgs = [...caja.current.querySelectorAll('img')].reverse().sort((a, b) => (+b.style.zIndex || 0) - (+a.style.zIndex || 0));
     for (const img of imgs) {
       const r = img.getBoundingClientRect();
-      const a = alfas.current[img.dataset.i];
-      if (!a || x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const a = alfaDe(img);
+      if (!a) continue; // todavía no bajó
       const px = Math.min(a.w - 1, Math.floor(((x - r.left) / r.width) * a.w));
       const py = Math.min(a.h - 1, Math.floor(((y - r.top) / r.height) * a.h));
       if (a.d[(py * a.w + px) * 4 + 3] > 90) return img;
@@ -82,11 +87,6 @@ export default function Monton() {
     setCorridas({});
   }
 
-  useEffect(() => {
-    const imgs = caja.current.querySelectorAll('img');
-    imgs.forEach((img) => img.complete && img.naturalWidth && alCargar(+img.dataset.i, img));
-  }, []);
-
   const movido = Object.keys(corridas).length > 0;
 
   return (
@@ -108,12 +108,13 @@ export default function Monton() {
               key={p.id}
               data-i={i}
               data-id={p.id}
+              sizes={`(max-width: 47.99rem) ${(p.w * 1.08).toFixed(1)}vw, ${(p.w * 0.504).toFixed(1)}rem`}
+              srcSet={`${ruta(`piezas/chicas/${p.id}.webp`)} ${Math.round(p.an / 2)}w, ${ruta(`piezas/${p.id}.webp`)} ${p.an}w`}
               src={ruta(`piezas/${p.id}.webp`)}
               width={p.an}
               height={p.al}
               alt=""
               draggable="false"
-              onLoad={(e) => alCargar(i, e.currentTarget)}
               style={{
                 left: `${p.x}%`,
                 top: `${p.y}%`,
@@ -127,7 +128,7 @@ export default function Monton() {
       </div>
       <div className="monton__texto">
         <blockquote>
-          En una extensa lista de proyectos siempre por hacer, aparecen estos pequeños montones de natura que amo.
+          En una extensa lista de proyectos siempre por hacer, aparecen estos pequeños montones de natura que&nbsp;amo.
         </blockquote>
         <p className="ficha">Estudio de formas caladas en MDF</p>
         <p className="monton__pista">
