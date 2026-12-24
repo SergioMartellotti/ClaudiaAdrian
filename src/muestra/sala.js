@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { capas, ruta } from '../datos/obras.js';
 import { crearAgua, PINTURA } from '../acuarela/acuarela.js';
-import { ALTO, VANO, SALAS, PUERTAS, TABIQUE, paredes } from './plano.js';
+import { ALTO, VANO, SALAS, PUERTAS, TABIQUE, PEANA, exentas, paredes } from './plano.js';
 
 const FUENTE = '"Truculenta Variable", "Trebuchet MS", sans-serif';
 const PX_PARED = 85; // píxeles por metro del mapa de luz: son degradés y sombras difusas, no piden más
@@ -80,6 +80,12 @@ function caja(w, h, d, color, frente) {
   return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [t(0.62), t(0.62), t(1), t(0.38), frente ?? t(0.9), t(0.4)]);
 }
 
+/** Hace que una cara de la caja muestre solo un recorte de la imagen: [x, y, ancho, alto], de 0 a 1 y desde abajo. */
+function pegar(geometria, cara, [x, y, w, h]) {
+  const uv = geometria.attributes.uv;
+  for (let i = cara * 4; i < cara * 4 + 4; i++) uv.setXY(i, x + uv.getX(i) * w, y + uv.getY(i) * h);
+}
+
 /** Corta una ficha en renglones cortos. */
 function partir(texto, largo) {
   const r = [''];
@@ -114,7 +120,7 @@ export async function construirSala(renderer, { alAvanzar, chico }) {
   }
 
   // ── Imágenes y letra ──
-  const nombres = new Set();
+  const nombres = new Set(exentas.map((e) => e.img));
   for (const p of paredes)
     for (const o of p.obras ?? []) {
       if (o.img) nombres.add(o.img);
@@ -139,21 +145,28 @@ export async function construirSala(renderer, { alAvanzar, chico }) {
     return (texturas[n] = aTextura(n.endsWith('.svg') ? conTope(i, chico ? 1500 : 2048) : i));
   }
 
-  /** Letras de vinilo sobre la pared. Se da el ancho total o el cuerpo, en metros. */
-  function vinilo({ texto, peso, ancho, cuerpo, alto }) {
+  /** Letras de vinilo sobre la pared. Se da el ancho total o el cuerpo, en metros.
+      `crece`: cada letra pesa más que la anterior, como el título de la página. */
+  function vinilo({ texto, peso, ancho, cuerpo, alto, crece }) {
     const m = lienzo(8, 8)[1];
-    const medir = (pix) => {
-      m.font = `${peso} ${pix}px ${FUENTE}`;
-      return Math.max(...texto.map((t) => m.measureText(t).width)) / pix;
-    };
+    const tramos = (t) => (crece ? [...t].map((l, i) => [l, Math.round(100 + (800 * i) / (t.length - 1))]) : [[t, peso]]);
+    const letra = (pix, p) => `${p} ${pix}px ${FUENTE}`;
+    const largo = (t, pix) => tramos(t).reduce((suma, [l, p]) => ((m.font = letra(pix, p)), suma + m.measureText(l).width), 0);
+    const medir = (pix) => Math.max(...texto.map((t) => largo(t, pix))) / pix;
     const tam = cuerpo ?? ancho / medir(300);
     const densidad = cuerpo < 0.03 ? 4000 : cuerpo < 0.1 ? 900 : chico ? 260 : 420;
     const k = Math.min(densidad, 2000 / (tam * medir(tam * densidad)));
     const w = tam * (medir(tam * k) + 0.16);
     const h = tam * (alto * (texto.length - 1) + 1.25);
     const [c, x] = lienzo(w * k, h * k);
-    x.font = `${peso} ${tam * k}px ${FUENTE}`;
-    texto.forEach((t, i) => x.fillText(t, tam * 0.04 * k, (0.92 + i * alto) * tam * k));
+    texto.forEach((t, i) => {
+      let a = tam * 0.04 * k;
+      for (const [l, p] of tramos(t)) {
+        x.font = letra(tam * k, p);
+        x.fillText(l, a, (0.92 + i * alto) * tam * k);
+        a += x.measureText(l).width;
+      }
+    });
     const malla = new THREE.Mesh(new THREE.PlaneGeometry(w, h), basico({ map: aTextura(c), transparent: true, depthWrite: false }));
     return { malla, w, h };
   }
@@ -260,8 +273,7 @@ export async function construirSala(renderer, { alAvanzar, chico }) {
     }
     sombrear(x, [0, H, 0, H - PXM * 0.9], 0.15, todo);
     if (!p.alto) sombrear(x, [0, 0, 0, PXM * 0.8], 0.07, todo);
-    if (p.bulto) {
-      const b = p.bulto;
+    for (const b of p.bultos ?? []) {
       x.save();
       x.shadowColor = 'rgba(0,0,0,.3)';
       x.shadowBlur = 0.55 * PXM;
@@ -274,7 +286,7 @@ export async function construirSala(renderer, { alAvanzar, chico }) {
     x.fillRect(0, H - 0.035 * PXM, W, 0.035 * PXM);
 
     for (const o of p.obras ?? []) {
-      if ((o.tipo !== 'papel' && o.tipo !== 'oleo') || o.hoja) continue;
+      if (!['papel', 'oleo', 'mosaico'].includes(o.tipo) || o.hoja) continue;
       const aire = o.tipo === 'papel' ? (o.aire ?? 0.13) + 0.03 : 0;
       const w = o.alto * o.r + aire * 2;
       const h = o.alto + aire * 2;
@@ -364,6 +376,19 @@ export async function construirSala(renderer, { alAvanzar, chico }) {
       g.add(b);
       return [w, h];
     },
+    /** Cuatro placas apenas separadas: cada una lleva su cuarto de la foto. */
+    mosaico(g, o, w, h) {
+      const placa = w / 2 - 0.012;
+      const frente = basico({ map: texturaDe(o.img) });
+      for (const col of [0, 1])
+        for (const fila of [0, 1]) {
+          const b = caja(placa, placa, 0.045, o.canto, frente);
+          pegar(b.geometry, 4, [col / 2, fila / 2, 0.5, 0.5]);
+          b.position.set((col - 0.5) * (w / 2), (fila - 0.5) * (h / 2), 0.035);
+          g.add(b);
+        }
+      return [w, h];
+    },
     calados(g, o, w, h) {
       for (const q of o.partes) {
         const qw = q.alto * q.r;
@@ -428,6 +453,38 @@ export async function construirSala(renderer, { alAvanzar, chico }) {
         normal: new THREE.Vector3(0, 0, 1).applyQuaternion(grupo.quaternion),
       });
     }
+  }
+
+  // ── El bloque de madera, en su peana ──
+  for (const e of exentas) {
+    const g = new THREE.Group();
+    g.position.set(e.x, 0, e.z);
+    const peana = caja(PEANA.lado, PEANA.alto, PEANA.lado, '#f4f4f4');
+    peana.position.y = PEANA.alto / 2;
+    const sombra = sombraRecta(e.lado, e.lado, 0.07, 0.5);
+    sombra.rotation.x = -Math.PI / 2;
+    sombra.position.set(-0.01, PEANA.alto + 0.002, -0.01);
+    const bloque = caja(e.lado, e.lado, e.lado, '#e9e6e0');
+    const pintada = basico({ map: texturaDe(e.img) });
+    for (const [cara, parte] of [[4, 0], [0, 1], [2, 2]]) {
+      pegar(bloque.geometry, cara, [parte / 3, 0, 1 / 3, 1]);
+      bloque.material[cara] = pintada;
+    }
+    bloque.position.y = PEANA.alto + e.lado / 2 + 0.003;
+    const f = vinilo({ texto: partir(e.ficha, 22), peso: 450, cuerpo: 0.032, alto: 1.2 });
+    f.malla.position.set(0, PEANA.alto - 0.14 - f.h / 2, PEANA.lado / 2 + 0.003);
+    const toque = new THREE.Mesh(new THREE.BoxGeometry(PEANA.lado, e.lado * 1.3, PEANA.lado), basico({ colorWrite: false, depthWrite: false, transparent: true }));
+    toque.position.copy(bloque.position);
+    toque.userData.obra = e.id;
+    g.add(peana, sombra, bloque, f.malla, toque);
+    escena.add(g);
+    tocables.push(peana, toque);
+    const a = (e.giro * Math.PI) / 180;
+    obras.set(e.id, {
+      ...e, w: e.lado * 1.42, h: e.lado * 1.45, grupo: g,
+      centro: new THREE.Vector3(e.x, bloque.position.y, e.z),
+      normal: new THREE.Vector3(Math.sin(a), 0, Math.cos(a)),
+    });
   }
 
   // ── Puertas: el espesor del muro ──
@@ -505,7 +562,7 @@ export async function construirSala(renderer, { alAvanzar, chico }) {
   escena.add(tubos);
 
   // ── Un banco para sentarse a mirar ──
-  const BANCO = { x: 2.5, z: -15.4, w: 0.5, l: 2.1 };
+  const BANCO = { x: 2.5, z: -16.1, w: 0.5, l: 2.1 };
   const banco = new THREE.Group();
   const tabla = caja(BANCO.w, 0.07, BANCO.l, '#b98a5a');
   tabla.position.y = 0.43;
@@ -520,12 +577,12 @@ export async function construirSala(renderer, { alAvanzar, chico }) {
 
   // ── Piso de cemento pulido, con reflejo ──
   const z0 = SALAS[0].desde;
-  const z1 = SALAS[2].hasta;
+  const z1 = SALAS.at(-1).hasta;
   const E = 64; // píxeles por metro
   const [pc, px] = lienzo(12 * E, (z0 - z1) * E);
   px.fillStyle = '#fff';
   px.fillRect(0, 0, pc.width, pc.height);
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 600; i++) {
     const r = 30 + Math.random() * 170;
     const cx = Math.random() * pc.width;
     const cy = Math.random() * pc.height;
@@ -551,6 +608,7 @@ export async function construirSala(renderer, { alAvanzar, chico }) {
   px.fillStyle = '#000';
   px.fillRect((6 + BANCO.x - BANCO.w / 2) * E - 5000, (BANCO.z - BANCO.l / 2 - z1) * E, BANCO.w * E, BANCO.l * E);
   px.fillRect((6 + TABIQUE.x - TABIQUE.ancho / 2) * E - 5000, (TABIQUE.z - TABIQUE.grosor - z1) * E, TABIQUE.ancho * E, TABIQUE.grosor * E);
+  px.fillRect((6 + PEANA.x - PEANA.lado / 2) * E - 5000, (PEANA.z - PEANA.lado / 2 - z1) * E, PEANA.lado * E, PEANA.lado * E);
   px.restore();
   motear(px, pc.width, pc.height);
 

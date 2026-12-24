@@ -124,18 +124,19 @@
 
 @media (max-width: 47.99rem) {
   .muestra__menu {
-    font-size: 1.0625rem;
+    font-size: clamp(0.875rem, calc(4.3 * var(--vw)), 1.0625rem); /* entra en un renglón */
     white-space: nowrap;
   }
   .muestra__menu nav {
-    margin-left: -0.75rem;
+    margin-left: -0.625rem;
   }
   .muestra__menu button,
   .muestra__menu > a {
-    padding: 0.7rem 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.7rem 0.375rem;
   }
   .muestra__menu > a {
-    padding-inline: 0.85rem;
+    padding-inline: 0.7rem;
   }
   .muestra__pie {
     flex-direction: column;

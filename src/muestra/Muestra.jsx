@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { instagram } from '../datos/obras.js';
-import { paredes, RECORRIDO } from './plano.js';
+import { correo, instagram } from '../datos/obras.js';
+import { series } from '../datos/series.js';
+import { enlace } from '../ruta.js';
+import { exentas, paredes, RECORRIDO, SALAS } from './plano.js';
 import { iniciarVisita } from './visita.js';
 import Espera from './Espera.jsx';
 import './muestra.css';
 
-const OBRAS = Object.fromEntries(paredes.flatMap((p) => p.obras ?? []).map((o) => [o.id, o]));
+const OBRAS = Object.fromEntries([...paredes.flatMap((p) => p.obras ?? []), ...exentas].map((o) => [o.id, o]));
 const tactil = matchMedia('(pointer: coarse)').matches;
 
-/** La muestra: una sala para las tintas y otra para el color. `alFallar` se llama si no hay 3D. */
+/** La muestra: una sala por serie. `alFallar` se llama si no hay 3D. */
 export default function Muestra({ alFallar }) {
   const caja = useRef(null);
   const lienzo = useRef(null);
@@ -52,7 +54,7 @@ export default function Muestra({ alFallar }) {
   const ver = (id) => visita.current?.ver(id);
   const vecina = (d) => {
     if (n >= 0) return RECORRIDO[(n + d + RECORRIDO.length) % RECORRIDO.length];
-    return sala === 2 ? 'monton' : 'selva';
+    return SALAS[sala].primera;
   };
 
   return (
@@ -62,24 +64,23 @@ export default function Muestra({ alFallar }) {
         ref={lienzo}
         className={lista ? 'lista' : ''}
         role="img"
-        aria-label={o ? o.alt : 'Muestra de Claudia Adrián: una sala blanca con tintas y, detrás, una sala celeste con obras en color.'}
+        aria-label={o ? o.alt : 'Muestra de Claudia Adrián: una sala blanca con la Serie Negra, una celeste con las obras en color y, al fondo, otra blanca con las Gestaciones y los Mosaicos.'}
       />
 
       {!lista && <Espera avance={avance} />}
 
       <header className="muestra__menu">
         <nav aria-label="Salas">
-          <button type="button" onClick={() => visita.current?.entrar(1)} aria-current={sala === 1 || undefined}>
-            Blanco y negro
-          </button>
-          <button type="button" onClick={() => visita.current?.entrar(2)} aria-current={sala === 2 || undefined}>
-            Color
-          </button>
-          <button type="button" onClick={() => ver('fugacidad')}>
+          {series.map(({ id, nombre }, i) => (
+            <button key={id} type="button" onClick={() => visita.current?.entrar(i + 1)} aria-current={sala === i + 1 || undefined}>
+              {nombre}
+            </button>
+          ))}
+          <button type="button" className="muestra__contacto" onClick={() => ver('fugacidad')}>
             Contacto
           </button>
         </nav>
-        <a href="#" aria-label="Ver como página">
+        <a href={enlace()} aria-label="Ver como página">
           <span className="largo">Ver como página</span>
           <span className="corto">Página</span>
         </a>
@@ -94,9 +95,9 @@ export default function Muestra({ alFallar }) {
                 {o.pista && <p>{tactil ? o.pista.dedo : o.pista.mouse}</p>}
                 {obra === 'fugacidad' && (
                   <p>
-                    Claudia Adrián, licenciada en Artes Visuales de la UNA. Buenos Aires.{' '}
+                    Claudia Adrián, licenciada en Artes Visuales de la UNA. <a href={`mailto:${correo}`}>{correo}</a>,{' '}
                     <a href={instagram} target="_blank" rel="noreferrer">
-                      Escribile por Instagram
+                      Instagram
                     </a>
                   </p>
                 )}

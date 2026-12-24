@@ -13,7 +13,7 @@ export default function Invitacion() {
         </picture>
       </AMuestra>
       <h2 id="t-muestra">La muestra</h2>
-      <p>Las obras colgadas en dos salas, una blanca y una celeste, para recorrerlas caminando desde la pantalla.</p>
+      <p>Las obras colgadas, con una sala para cada serie, para recorrerlas caminando desde la pantalla. En la última están también los Mosaicos.</p>
       <AMuestra className="boton">Entrar a la muestra</AMuestra>
     </section>
   );

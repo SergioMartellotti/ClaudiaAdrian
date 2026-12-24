@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Claudia Adrián, artista visual</title>
-    <meta name="description" content="Tintas, acuarelas, óleos y formas caladas de Claudia Adrián, artista visual de Buenos Aires. Con una muestra en 3D para recorrer sala por sala." />
+    <meta name="description" content="La Serie Negra, el color y las Gestaciones de Claudia Adrián, artista visual de Buenos Aires. Con una muestra en 3D para recorrer sala por sala." />
     <meta name="theme-color" content="#ffffff" />
     <!-- Que el teléfono en modo oscuro no invierta los colores de las obras -->
     <meta name="color-scheme" content="only light" />
@@ -26,12 +26,19 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icono.png" />
 
-    <!-- La letra y el dibujo de la portada se piden de entrada, sin esperar al código. En el teléfono, la versión chica. -->
+    <!-- La letra se pide de entrada, sin esperar al código. El dibujo de la portada también, pero solo si se
+         entra por el inicio o la muestra, que son los que lo usan. En el teléfono, la versión chica. -->
     <link rel="preload" href="/node_modules/@fontsource-variable/truculenta/files/truculenta-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/obras/portada-tinta.webp" as="image" media="(min-width: 48rem)" />
-    <link rel="preload" href="/obras/portada-color.webp" as="image" media="(min-width: 48rem)" />
-    <link rel="preload" href="/obras/chicas/portada-tinta.webp" as="image" media="(max-width: 47.99rem)" />
-    <link rel="preload" href="/obras/chicas/portada-color.webp" as="image" media="(max-width: 47.99rem)" />
+    <script>
+      if (!/^#\/./.test(location.hash))
+        for (const capa of ['tinta', 'color']) {
+          const pedido = document.createElement('link');
+          pedido.rel = 'preload';
+          pedido.as = 'image';
+          pedido.href = 'obras/' + (matchMedia('(max-width: 47.99rem)').matches ? 'chicas/' : '') + 'portada-' + capa + '.webp';
+          document.head.append(pedido);
+        }
+    </script>
 
     <script type="application/ld+json">
       {
@@ -42,6 +49,7 @@
         "alumniOf": "Universidad Nacional de las Artes (UNA)",
         "homeLocation": "Buenos Aires, Argentina",
         "url": "https://sergiomartellotti.github.io/ClaudiaAdrian/",
+        "email": "mailto:clauadrian@hotmail.com",
         "sameAs": ["https://www.instagram.com/kauldi.adrian/"]
       }
     </script>

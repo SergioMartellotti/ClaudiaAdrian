@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { construirSala } from './sala.js';
-import { PUERTAS, SALAS, TABIQUE, VANO } from './plano.js';
+import { ESTORBOS, PUERTAS, SALAS, VANO } from './plano.js';
 
 const OJOS = 1.6; // altura de la mirada
 const AIRE = 0.3; // lo más cerca que se llega a una pared
@@ -14,7 +14,7 @@ const suave = (a, b, v) => {
 };
 const vuelta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const girarHacia = (de, a, t) => de + vuelta(a - de) * t;
-const salaDe = (z) => (z > PUERTAS[0] ? 0 : z > PUERTAS[1] ? 1 : 2);
+const salaDe = (z) => PUERTAS.filter((p) => z <= p).length; // 0 es el hall
 
 export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
   const chico = matchMedia('(max-width: 48rem), (pointer: coarse)').matches;
@@ -33,6 +33,7 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
   const mira = { giro: 0, cabeceo: 0 }; // lo que falta girar
   const paso = { x: 0, z: 0 }; // velocidad al caminar con teclado o rueda
   const teclas = new Set();
+  let enSala = 0; // la última que se avisó
   let viaje = null;
   let viendo = null; // id de la obra que se está mirando
   let regada = false;
@@ -62,6 +63,11 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
     const d = Math.max((o.h * aire) / 2 / t, (o.w * 1.12) / 2 / (t * camara.aspect), o.hoja ? 0.64 : 1.2);
     const s = SALAS[salaDe(o.centro.z + o.normal.z * 0.5)];
     const fondo = Math.abs(o.normal.x) > 0.5 ? s.x * 2 : s.desde - s.hasta;
+    // El bloque se mira un poco desde arriba (`picado`), para verle también la tapa
+    if (o.picado) {
+      const p = o.centro.clone().addScaledVector(o.normal, d * Math.cos(o.picado));
+      return { x: p.x, y: p.y + d * Math.sin(o.picado) - o.h * 0.06, z: p.z, giro: Math.atan2(o.normal.x, o.normal.z), cabeceo: -o.picado };
+    }
     const p = o.centro.clone().addScaledVector(o.normal, Math.min(d, fondo - AIRE));
     // La obra queda un poco arriba del centro: abajo está la ficha
     return { x: p.x, y: o.centro.y - o.h * 0.06, z: p.z, giro: Math.atan2(o.normal.x, o.normal.z), cabeceo: 0 };
@@ -80,6 +86,7 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
     }
     puntos.push(new THREE.Vector3(destino.x, destino.y, destino.z));
     viendo = id;
+    enSala = b;
     alMirar(id, b);
     marca.visible = false;
     if (calma) {
@@ -128,15 +135,16 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
     let z = yo.z + dz;
     const enPuerta = Math.abs(x) < VANO.medio - 0.35;
     const arriba = s.desde - (i === 0 ? AIRE : enPuerta ? -0.5 : AIRE);
-    const abajo = s.hasta + (i === 2 ? AIRE : enPuerta ? -0.5 : AIRE);
+    const abajo = s.hasta + (i === SALAS.length - 1 ? AIRE : enPuerta ? -0.5 : AIRE);
     const cerca = PUERTAS.some((p) => Math.abs(z - p) < AIRE + 0.13);
     const lx = cerca ? VANO.medio - 0.35 : s.x - AIRE;
     x = Math.min(lx, Math.max(-lx, x));
     z = Math.min(arriba, Math.max(abajo, z));
-    // El tabique no se atraviesa
-    const enAncho = (a) => Math.abs(a - TABIQUE.x) < TABIQUE.ancho / 2 + AIRE;
-    if (enAncho(x) && z < TABIQUE.z + AIRE && z > TABIQUE.z - TABIQUE.grosor - AIRE) {
-      if (enAncho(yo.x)) z = yo.z > TABIQUE.z ? TABIQUE.z + AIRE : TABIQUE.z - TABIQUE.grosor - AIRE;
+    // Ni el tabique ni la peana se atraviesan
+    for (const b of ESTORBOS) {
+      const dentro = (a, c) => Math.abs(a - b.x) < b.ancho / 2 + AIRE && Math.abs(c - b.z) < b.fondo / 2 + AIRE;
+      if (!dentro(x, z)) continue;
+      if (dentro(yo.x, z)) z = yo.z;
       else x = yo.x;
     }
     const anduvo = Math.hypot(x - yo.x, z - yo.z);
@@ -145,6 +153,10 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
     if (viendo && obras.get(viendo).hoja && cercaDe(viendo, 1.4)) return; // se acercó a mirar el boceto
     yo.y += (OJOS - yo.y) * Math.min(1, anduvo * 1.5);
     if (anduvo > 0.0005) soltarObra();
+    if (salaDe(z) !== enSala) {
+      enSala = salaDe(z);
+      alMirar(viendo, enSala);
+    }
   }
   function soltarObra() {
     if (viendo) {
@@ -322,8 +334,8 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
       }
     }
 
-    // Las primeras gotas caen al entrar a la sala de las tintas
-    if (!regada && yo.z < -2) {
+    // Las primeras gotas caen al entrar a la sala del color
+    if (!regada && salaDe(yo.z) === 2) {
       regada = true;
       [[0.165, 0.565, 60, 0.3], [0.52, 0.42, 70, 0.9], [0.46, 0.75, 70, 1.7], [0.64, 0.27, 75, 2.4], [0.71, 0.45, 60, 3.2]].forEach(
         ([x, y, a, t]) => agua.gota(x, y, a, calma ? 0 : t),
@@ -362,8 +374,8 @@ export async function iniciarVisita(lienzo, { alAvanzar, alMirar }) {
     /** Entra a una sala y se para apenas pasada la puerta. */
     entrar(i) {
       if (i === 0) return ir({ ...ENTRADA });
-      const angosta = camara.aspect < 1.1;
-      ir(i === 1 ? { x: 0, y: OJOS, z: -1.1, giro: 0, cabeceo: 0 } : { x: 0, y: OJOS, z: angosta ? -10.4 : -11.4, giro: 0, cabeceo: 0 });
+      // En una ventana angosta se ve menos a los costados: más atrás, contra la puerta
+      ir({ x: 0, y: OJOS, z: SALAS[i].desde - (i === 1 || camara.aspect < 1.1 ? 0.8 : 1.6), giro: 0, cabeceo: 0 });
     },
     secar: agua.secar,
     destruir() {

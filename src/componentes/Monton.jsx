@@ -17,7 +17,8 @@ const salidas = piezas.map((p, i) => {
   };
 });
 
-export default function Monton() {
+/** El calado que se arma al bajar. `children` va debajo del texto. */
+export default function Monton({ children }) {
   const caja = useRef(null);
   const alfas = useRef([]);
   const arrastre = useRef(null);
@@ -140,6 +141,7 @@ export default function Monton() {
             'Las piezas se pueden mover'
           )}
         </p>
+        {children}
       </div>
     </div>
   );

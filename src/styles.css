@@ -16,6 +16,7 @@
   --borde: max(clamp(1.25rem, calc(3.4 * var(--vw)), 3.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --margen: calc(var(--fuera) + var(--borde));
   --tope: 78svh; /* alto máximo de una obra: entra entera en la ventana, con su ficha */
+  --menu: calc(6rem + env(safe-area-inset-top, 0px)); /* lo que ocupa el menú arriba de cada página */
   --f: 'Truculenta Variable', 'Trebuchet MS', sans-serif;
   --suave: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -108,19 +109,20 @@ button,
   outline: 3px solid var(--naranja);
   outline-offset: 5px;
 }
-#contenido:focus-visible {
-  outline: none; /* recibe el foco al volver de la muestra, pero no es un control */
+#contenido:focus-visible,
+#contacto:focus-visible {
+  outline: none; /* recibe el foco al cambiar de página, pero no es un control */
 }
 ::selection {
   background: var(--amarillo);
   color: #000;
 }
-/* Dos largos de un mismo texto. El corto va en el teléfono y también en ventanas bajas:
-   ahí el dibujo de la portada es más angosto y el botón largo le pisaría una hoja. */
+/* Dos largos de un mismo texto. El corto va en ventanas angostas, donde el largo no entra al lado
+   de las pestañas, y en las bajas: ahí le pisaría una hoja al dibujo de la portada. */
 .corto {
   display: none;
 }
-@media (max-width: 47.99rem), (max-height: 46rem) {
+@media (max-width: 59.99rem), (max-height: 46rem) {
   .largo {
     display: none;
   }
@@ -153,6 +155,13 @@ figcaption,
 .obra img {
   width: 100%;
   height: auto;
+}
+/* Del inicio a cada serie. */
+.seguir {
+  display: inline-block;
+  padding: 0.45rem 0;
+  font-size: clamp(1.25rem, 1rem + calc(0.7 * var(--vw)), 1.625rem);
+  line-height: 1.25;
 }
 
 /* ───────── Cabecera ─────────
@@ -199,6 +208,12 @@ figcaption,
 }
 .cabecera nav a {
   text-decoration-color: transparent;
+}
+.cabecera__pestanas {
+  display: flex;
+}
+.cabecera__nombre {
+  font-weight: 700;
 }
 .cabecera nav a[aria-current] {
   text-decoration-color: currentColor;
@@ -326,9 +341,12 @@ figcaption,
   }
 }
 
-/* ───────── Blanco y negro ───────── */
+/* ───────── Inicio: Serie Negra ─────────
+   Letra, dibujo y frase se miden por el alto de la ventana: la sección entera entra en una pantalla. */
 
 .tinta {
+  --letra: clamp(3.5rem, min(calc(18 * var(--vw)), 20svh), 17rem);
+  --tope: 61svh; /* el dibujo: lo que dejan «Serie» y la ficha */
   position: relative;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
@@ -339,7 +357,7 @@ figcaption,
   grid-column: 1 / -1;
   grid-row: 1;
   z-index: 2;
-  font-size: clamp(5rem, min(calc(18 * var(--vw)), 34svh), 23rem);
+  font-size: var(--letra);
   font-weight: 100;
   line-height: 0.8;
   letter-spacing: -0.03em;
@@ -353,13 +371,22 @@ figcaption,
 .tinta__brazo {
   grid-column: 2 / 8;
   grid-row: 1 / 3;
-  margin-top: clamp(4.1rem, min(calc(14.67 * var(--vw)), 27.7svh), 18.7rem); /* debajo de «Blanco», sin cruzarlo */
+  margin-top: calc(0.815 * var(--letra)); /* debajo de «Serie», sin cruzarlo */
   justify-self: center;
+}
+.tinta__brazo figcaption {
+  width: max-content; /* en un renglón, aunque el dibujo sea más angosto */
 }
 .tinta__frase {
   grid-column: 9 / 13;
   grid-row: 2;
-  margin-top: clamp(2rem, calc(7 * var(--vw)), 8rem);
+  margin-top: calc(0.3 * var(--letra));
+}
+.tinta__frase blockquote {
+  font-size: clamp(1.25rem, min(1.05rem + calc(1.3 * var(--vw)), 4svh), 2.3rem);
+}
+.tinta__frase .seguir {
+  margin-top: min(1.5rem, 2svh);
 }
 blockquote {
   font-size: clamp(1.5rem, 1.05rem + calc(1.65 * var(--vw)), 2.6rem);
@@ -370,36 +397,10 @@ blockquote {
 blockquote p + p {
   margin-top: 0.8em;
 }
-.tinta__nido,
-.tinta__perfil {
-  grid-row: 3;
-  align-self: start;
-  margin-top: clamp(3rem, calc(7 * var(--vw)), 8rem); /* los dos bocetos, lado a lado y a la misma altura */
-}
-.tinta__nido {
-  grid-column: 8 / 13;
-  justify-self: end;
-}
-.tinta__perfil {
-  grid-column: 2 / 7;
-}
-.tinta__selva {
-  grid-column: 1 / -1;
-  margin: clamp(3.5rem, calc(5 * var(--vw)), 5rem) calc(var(--borde) * -1) 0;
-  position: relative;
-  z-index: 2;
-  --tope: 88svh;
-  width: min(100% + 2 * var(--borde), calc(var(--tope) * var(--r)));
-  justify-self: center;
-}
-/* Va de borde a borde del marco: la ficha vuelve al margen de la página. */
-.tinta__selva figcaption {
-  padding-left: max(0px, var(--margen) - (100vw - 100%) / 2);
-}
 
 /* ───────── Color ─────────
    El celeste es solo la aguada de detrás del título: arranca con borde de acuarela y se aclara
-   hasta el papel. Las obras y sus textos van sobre blanco. */
+   hasta el papel. Las obras y sus textos van sobre blanco. La usan el inicio y la página de la serie. */
 
 .color {
   --letra: min(46svh, (100vw - 2 * var(--borde)) / 1.62); /* la del título: «Color» mide 1,6 veces eso */
@@ -430,11 +431,28 @@ blockquote p + p {
   height: 1.54em;
   background: url('/obras/aguada-celeste.webp') center / 100% 100% no-repeat;
 }
+.color--serie {
+  margin-top: 0;
+  padding-top: calc(var(--menu) - 1.6rem + 0.58 * var(--letra)); /* la aguada empieza debajo del menú */
+}
+.color > blockquote {
+  margin: 2.5rem var(--margen) 0;
+}
+.color blockquote,
+.monton blockquote,
+.montoncitos__frase {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
 
 .monton {
+  margin-top: clamp(5rem, calc(10 * var(--vw)), 11rem);
+  padding: 0 var(--margen);
+  overflow-x: clip; /* las piezas llegan desde afuera de la ventana */
+}
+.color .monton {
   z-index: 1;
   margin-top: calc(0.2 * var(--letra)); /* la obra empieza donde la aguada ya es papel */
-  padding: 0 var(--margen);
 }
 .monton__caja {
   position: relative;
@@ -444,6 +462,7 @@ blockquote p + p {
   aspect-ratio: 1080 / 853;
   view-timeline: --monton block;
   touch-action: pan-y pinch-zoom;
+  overflow-anchor: none; /* si no, Firefox sigue a una pieza que vuela y la página se corre sola */
 }
 .monton__caja img {
   position: absolute;
@@ -474,51 +493,36 @@ blockquote p + p {
   }
 }
 .monton__texto {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  column-gap: 1.5rem;
   margin-top: 2.5rem;
 }
-.monton__texto blockquote {
-  grid-column: 1 / 8;
-  grid-row: 1 / 3;
-}
-.monton__texto .ficha,
-.monton__pista {
-  grid-column: 9 / 13;
-}
 .monton__texto .ficha {
-  margin-top: 0.2em;
+  margin-top: 1rem;
 }
-.color blockquote {
-  font-weight: 800;
-  letter-spacing: -0.01em;
+.monton__texto .seguir {
+  margin-top: 1rem;
 }
 
 .totems {
-  --h: min(82svh, calc(58 * var(--vw)));
+  margin-top: calc(0.2 * var(--letra));
+  padding: 0 var(--margen);
+}
+.totems__piezas {
   display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: min(calc(6 * var(--vw)), 9svh);
-  padding: clamp(5rem, calc(10 * var(--vw)), 11rem) var(--margen) 0;
+  align-items: center;
+  justify-content: space-between;
 }
 .totem {
-  width: auto;
-  height: var(--h);
+  height: auto;
   filter: drop-shadow(0 0.9svh 0.7svh rgb(0 0 0 / 0.28));
 }
 .totem--izq {
-  height: calc(var(--h) * 0.76);
+  width: 20%;
+}
+.totem--centro {
+  width: 48%;
 }
 .totem--der {
-  height: calc(var(--h) * 0.86);
-  margin-bottom: calc(var(--h) * 0.08);
-}
-.totems__texto {
-  order: -1;
-  max-width: 34rem;
-  margin-right: auto;
+  width: 22%;
 }
 
 .montoncitos {
@@ -526,10 +530,6 @@ blockquote p + p {
   grid-template-columns: repeat(12, 1fr);
   column-gap: 1.5rem;
   padding: clamp(5rem, calc(10 * var(--vw)), 11rem) var(--margen) 0;
-}
-.montoncito img {
-  width: 100%;
-  height: auto;
 }
 .montoncitos__frase {
   grid-column: 1 / 4;
@@ -540,7 +540,6 @@ blockquote p + p {
   grid-column: 4 / 13;
   grid-row: 1;
   justify-self: end;
-  width: min(100%, calc(var(--tope) * 1800 / 1274));
 }
 .montoncito--vegetal figcaption {
   margin-left: auto;
@@ -548,8 +547,20 @@ blockquote p + p {
 }
 .montoncito--vida {
   grid-column: 1 / 11;
-  width: min(100%, calc(var(--tope) * 1800 / 1374));
   margin-top: clamp(2rem, calc(2 * var(--vw)), 3rem);
+}
+
+/* De a dos por fila y a la misma altura: cada una es tan ancha como pide su proporción. */
+.aguas {
+  display: flex;
+  gap: 1.5rem;
+  max-width: calc(var(--tope) * 2 + 1.5rem);
+  margin: clamp(3.5rem, calc(6 * var(--vw)), 6rem) var(--margen) 0;
+}
+.aguas .obra {
+  flex: var(--r) 1 0;
+  width: auto;
+  min-width: 0;
 }
 
 /* ───────── Óleos ─────────
@@ -577,55 +588,223 @@ blockquote p + p {
   display: grid;
   gap: clamp(3rem, calc(6 * var(--vw)), 6rem);
 }
-.oleos figure {
-  width: min(100%, calc(var(--tope) * var(--r)));
+
+/* ───────── Página de la Serie Negra ───────── */
+
+.apertura {
+  --caja: min(calc(74svh * var(--r)), calc(56 * var(--vw)));
+  --letra: calc(29 * var(--vw));
+  padding-top: var(--menu);
 }
-.oleos img {
-  width: 100%;
-  height: auto;
+.apertura__titulo {
+  margin: 0 calc(var(--margen) - 0.05em);
+  font-size: var(--letra);
+  font-weight: 100;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+.apertura__obra {
+  margin: 2rem var(--margen) 0;
+  width: min(100% - 2 * var(--margen), calc(var(--tope) * var(--r)));
+}
+.apertura blockquote {
+  margin: 2.5rem var(--margen) 0;
+}
+.negra {
+  display: grid;
+  gap: clamp(4rem, calc(8 * var(--vw)), 8rem);
+  padding: clamp(4rem, calc(8 * var(--vw)), 8rem) var(--margen) 0;
+}
+/* Los tres bocetos, a la misma altura, y sus fichas en el mismo renglón. */
+.negra__bocetos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: calc(4 * var(--vw));
+}
+.negra__bocetos .obra {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.negra__corona {
+  justify-self: end;
+}
+.negra__selva {
+  position: relative;
+  --tope: 88svh;
+  width: min(100% + 2 * var(--borde), calc(var(--tope) * var(--r)));
+  margin-inline: calc(var(--borde) * -1);
+  justify-self: center;
+}
+/* Va de borde a borde del marco: la ficha vuelve al margen de la página. */
+.negra__selva figcaption {
+  padding-left: max(0px, var(--margen) - (100vw - 100%) / 2);
 }
 
-/* ───────── Color en computadora ─────────
-   «Color» y el texto a la izquierda, el montón a la derecha, cada uno en su columna:
-   no se pisan con ningún zoom y los tres entran juntos en la ventana. La letra del título
-   se calcula para llenar su columna («Color» mide 1,6 veces el tamaño de la letra). */
+/* ───────── Gestaciones ─────────
+   La palabra crece letra por letra, de la pluma al macizo, y ocupa todo el ancho.
+   En el inicio todo se mide por el alto de la ventana: entra en una pantalla, y las dos acuarelas van
+   del mismo tamaño. */
+
+.gesta {
+  --letra: min(21svh, (100 * var(--vw) - 2 * var(--borde)) / 3.8); /* la palabra mide 3,8 veces la letra */
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 1.5rem;
+  padding: clamp(5rem, calc(10 * var(--vw)), 11rem) var(--margen) 0;
+}
+.gesta__titulo {
+  grid-column: 1 / -1;
+  margin-left: -0.05em;
+  font-size: var(--letra);
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.gesta__redonda {
+  grid-column: span 6;
+  width: 100%;
+  margin-top: 4svh;
+}
+.gesta__redonda img {
+  width: min(100%, 50svh);
+}
+.gesta .seguir {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 1.5svh;
+}
+.gesta--serie {
+  grid-template-rows: auto auto 1fr auto; /* dos columnas sueltas: la amarilla sube hasta la cita */
+  --letra: min(30svh, (100 * var(--vw) - 2 * var(--borde)) / 3.8);
+  padding-top: var(--menu);
+}
+.gesta__uno {
+  grid-column: 7 / 13;
+  grid-row: 2 / 4;
+  justify-self: end;
+  margin-top: 2rem;
+}
+.gesta blockquote {
+  grid-column: 1 / 6;
+  grid-row: 2;
+  margin-top: 2rem;
+}
+.gesta__amarilla,
+.gesta__verde {
+  align-self: start;
+  margin-top: clamp(4rem, calc(7 * var(--vw)), 7rem);
+}
+.gesta__amarilla {
+  grid-column: 1 / 7;
+  grid-row: 3 / 5;
+}
+.gesta__verde {
+  grid-column: 7 / 13;
+  grid-row: 4;
+  justify-self: end;
+}
+
+/* ───────── Aperturas en computadora ─────────
+   El título y la primera obra van en dos columnas: no se pisan con ningún zoom y entran juntos en la
+   ventana. --caja es el ancho de la obra; la letra se calcula para llenar la columna que queda libre. */
 
 @media (min-width: 48rem) {
-  .color {
-    --caja: min(calc(74svh * 1080 / 853), calc(56 * var(--vw)));
+  .color,
+  .apertura {
     --hueco: 3rem;
-    --letra: min(46svh, (100 * var(--vw) - 2 * var(--borde) - var(--hueco) - var(--caja)) / 1.62);
+    --libre: calc(100 * var(--vw) - 2 * var(--borde) - var(--hueco) - var(--caja));
     display: grid;
     grid-template-columns: var(--margen) minmax(0, 1fr) var(--hueco) var(--caja) var(--margen);
   }
-  .color > * {
-    grid-column: 1 / -1;
+  .color {
+    --caja: min(calc(74svh * 1080 / 853), calc(56 * var(--vw)));
+    --letra: min(46svh, var(--libre) / 1.62);
   }
-  .monton {
-    display: contents;
+  .color > *,
+  .apertura > * {
+    grid-column: 2;
   }
   .color__titulo {
-    grid-column: 2;
     grid-row: 1;
     margin-left: -0.04em;
   }
-  .monton__texto {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
-    display: block;
-    max-width: 34rem;
-    margin: max(2rem, 0.2 * var(--letra)) 0 0;
+  .color .monton {
+    display: contents;
   }
-  .monton__texto .ficha {
-    margin-top: 1.2em;
-  }
-  .monton__caja {
+  .color .monton__caja,
+  .totems {
     grid-column: 4;
     grid-row: 1 / 3;
     align-self: center;
     width: 100%;
     margin: 0;
+    padding: 0;
+  }
+  .color .monton__texto {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    max-width: 34rem;
+    margin: max(2rem, 0.2 * var(--letra)) 0 0;
+  }
+  /* El tríptico: tres piezas de distinto alto, --alto es el de la más alta. */
+  .color--serie {
+    --caja: min(calc(74svh * 0.92), calc(48 * var(--vw)));
+    --alto: calc(var(--caja) / 0.92);
+    padding-top: var(--menu);
+  }
+  .color--serie .color__titulo {
+    margin-top: calc(0.58 * var(--letra) - 1.6rem);
+  }
+  .color > blockquote {
+    font-size: clamp(1.8rem, calc(3.6 * var(--vw)), 3.4rem);
+    line-height: 1.05;
+    align-self: end;
+    margin: max(2rem, 0.2 * var(--letra)) 0 2.4rem;
+  }
+  .totems__piezas {
+    align-items: flex-end;
+  }
+  .totem {
+    width: auto;
+    height: var(--alto);
+  }
+  .totem--izq {
+    height: calc(var(--alto) * 0.76);
+  }
+  .totem--der {
+    height: calc(var(--alto) * 0.86);
+    margin-bottom: calc(var(--alto) * 0.08);
+  }
+  /* El montón en la página de la serie: a la izquierda, con el texto al lado. */
+  main > .monton {
+    display: grid;
+    grid-template-columns: min(calc(var(--tope) * 1080 / 853), calc(60 * var(--vw))) minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: end;
+  }
+  main > .monton .monton__caja {
+    width: 100%;
+  }
+  .apertura {
+    --letra: min(31svh, var(--libre) / 2);
+  }
+  .apertura__titulo {
+    grid-row: 1;
+    margin: 0 0 0 -0.05em;
+  }
+  .apertura .apertura__obra {
+    grid-column: 4;
+    grid-row: 1 / 3;
+    width: 100%;
+    margin: 0;
+  }
+  .apertura blockquote {
+    grid-row: 2;
+    align-self: end;
+    margin: 2rem 0 2.4rem;
   }
 }
 
@@ -633,26 +812,20 @@ blockquote p + p {
    Las obras no pueden crecer más a lo alto: el texto pasa al costado. */
 
 @media (min-width: 48rem) and (min-aspect-ratio: 37/20) {
-  .totems__texto blockquote,
-  .montoncitos__frase {
-    font-size: clamp(2.2rem, calc(3.6 * var(--vw)), 6rem);
-    line-height: 1.02;
-  }
-  .totems__texto {
-    max-width: none;
-    flex: 0 1 calc(36 * var(--vw));
-  }
   .montoncitos__frase {
     grid-column: 1 / 5;
+    font-size: clamp(2.2rem, calc(3.6 * var(--vw)), 6rem);
+    line-height: 1.02;
   }
   .montoncito--vegetal {
     grid-column: 5 / 13;
   }
 }
 
-/* ───────── Invitación a la muestra ───────── */
+/* ───────── Invitación a la muestra y resumen del currículum ───────── */
 
-.invitacion {
+.invitacion,
+.resumen {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
   column-gap: 1.5rem;
@@ -675,7 +848,8 @@ blockquote p + p {
     transform: scale(1.03); /* como dar un paso hacia la puerta */
   }
 }
-.invitacion h2 {
+.invitacion h2,
+.resumen h2 {
   grid-column: 1 / 8;
   grid-row: 2 / 4;
   margin: 0.32em 0 0 -0.04em;
@@ -684,7 +858,8 @@ blockquote p + p {
   line-height: 0.86;
   letter-spacing: -0.02em;
 }
-.invitacion p {
+.invitacion p,
+.resumen p {
   grid-column: 8 / 13;
   margin-top: clamp(1.5rem, calc(2.6 * var(--vw)), 2.4rem);
   text-wrap: pretty;
@@ -693,6 +868,83 @@ blockquote p + p {
   grid-column: 8 / 13;
   justify-self: start;
   margin-top: 1.2rem;
+}
+.resumen h2 {
+  margin-top: -0.06em;
+  grid-row: 1 / 3;
+}
+.resumen p {
+  margin-top: 0;
+}
+.resumen .seguir {
+  grid-column: 8 / 13;
+  justify-self: start;
+  margin-top: 0.8rem;
+}
+
+/* ───────── Currículum ───────── */
+
+.cv {
+  padding: var(--menu) var(--margen) 0;
+}
+.cv__titulo,
+.cv h2 {
+  margin-left: -0.04em;
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.cv__titulo {
+  font-size: min(34svh, calc(17 * var(--vw)));
+}
+.cv__presentacion {
+  max-width: 52rem;
+  margin: clamp(2rem, calc(4 * var(--vw)), 4rem) 0 0 auto;
+  font-size: clamp(1.3rem, 1.05rem + calc(0.9 * var(--vw)), 1.85rem);
+  font-weight: 300;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.cv p + p {
+  margin-top: 0.9em;
+}
+.cv section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 52rem);
+  column-gap: 1.5rem;
+  margin-top: clamp(4rem, calc(8 * var(--vw)), 8rem);
+}
+.cv h2 {
+  position: sticky;
+  top: 6.5rem;
+  align-self: start;
+  font-size: clamp(2.6rem, calc(4.4 * var(--vw)), 4rem);
+}
+.cv ul,
+.cv ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cv strong {
+  font-weight: 700;
+}
+.cv li + li {
+  margin-top: 1.1em;
+}
+.cv ul + p {
+  margin-top: 2em;
+}
+.cv__formacion,
+.cv__exposiciones {
+  text-wrap: pretty;
+}
+.cv__exposiciones li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+}
+.cv__ano {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ───────── Contacto ───────── */
@@ -727,20 +979,53 @@ blockquote p + p {
 
 /* ───────── Teléfono ───────── */
 
-@media (max-width: 47.99rem) {
+@media (max-width: 40rem) {
+  :root {
+    --menu: calc(8rem + env(safe-area-inset-top, 0px));
+  }
+  /* Dos renglones: el nombre, el contacto y la muestra; abajo, las pestañas de lado a lado. */
   .cabecera {
-    font-size: 1.0625rem;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0;
+    padding-bottom: 0.25rem;
+    font-size: min(1.0625rem, 4.6vw);
     white-space: nowrap;
   }
   .cabecera nav {
-    margin-left: -0.75rem;
+    display: contents;
   }
   .cabecera a {
     padding: 0.7rem 0.5rem;
   }
+  .cabecera__nombre {
+    grid-area: 1 / 1;
+    justify-self: start;
+    margin-left: -0.5rem;
+  }
+  .cabecera__contacto {
+    grid-area: 1 / 2;
+    margin-right: 0.5rem;
+  }
   .cabecera .boton {
+    grid-area: 1 / 3;
     padding-inline: 0.85rem;
   }
+  .cabecera__pestanas {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-content: space-between;
+    margin-inline: -0.5rem;
+  }
+  .cabecera--suelta,
+  .cabecera--oculta {
+    background: #fff;
+    box-shadow: 0 2px 14px rgb(0 0 0 / 0.1);
+  }
+  .portada {
+    padding-top: calc(7.4rem + env(safe-area-inset-top));
+  }
+}
+@media (max-width: 47.99rem) {
   .portada__nombre {
     font-size: calc(27 * var(--vw));
   }
@@ -762,66 +1047,26 @@ blockquote p + p {
     grid-row: auto;
     margin-top: 3rem;
   }
-  .tinta__nido,
-  .tinta__perfil {
-    grid-row: 4;
-    margin-top: 4rem;
+  .negra__bocetos {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 1.5rem;
   }
-  .tinta__perfil {
-    grid-column: 1 / 7;
+  .negra__bocetos .obra:first-child {
+    grid-column: 1 / -1;
+    margin-bottom: 3.5rem;
   }
-  .tinta__nido {
-    grid-column: 7 / -1;
-  }
-  .tinta__selva {
-    margin-top: 4rem;
+  .negra__selva {
     overflow-x: clip;
-  }
-  .monton__texto {
-    display: block;
-  }
-  .monton__texto .ficha {
-    margin-top: 1rem;
   }
   .monton__caja {
     --ancho: min(118%, calc(80svh * 1080 / 853)); /* con el teléfono acostado manda el alto */
     width: var(--ancho);
     margin-left: calc((100% - var(--ancho)) / 2);
   }
-  .totems {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0;
-  }
-  .totem {
-    height: auto;
-    margin: 0;
-  }
-  .totem--izq {
-    width: 20%;
-  }
-  .totem--centro {
-    width: 48%;
-  }
-  .totem--der {
-    width: 22%;
-  }
-  .totems__texto {
-    order: 0;
-    flex-basis: 100%;
-    margin-top: 2.5rem;
-  }
   .montoncitos {
     display: block;
   }
-  .montoncito--vegetal {
-    justify-self: auto;
-    width: 100%;
-  }
   .montoncito--vida {
-    width: 100%;
     margin: 0;
   }
   .montoncito--vegetal figcaption {
@@ -830,6 +1075,14 @@ blockquote p + p {
   }
   .montoncitos__frase {
     margin: 3rem 0;
+  }
+  .aguas {
+    display: grid;
+    gap: 3.5rem;
+    max-width: none;
+  }
+  .aguas .obra {
+    width: min(100%, calc(var(--tope) * var(--r)));
   }
   .oleos__titulo {
     grid-column: 1 / -1;
@@ -840,13 +1093,49 @@ blockquote p + p {
     grid-column: 1 / -1;
     margin-top: 2rem;
   }
+  .gesta {
+    display: block;
+  }
+  .gesta .obra {
+    margin-top: 2.5rem;
+  }
+  .gesta__redonda img {
+    width: min(100%, 70svh);
+  }
+  .gesta .seguir {
+    margin-top: 1.5rem;
+  }
+  .gesta blockquote {
+    margin: 2.5rem 0 0;
+  }
+  .cv section {
+    display: block;
+  }
+  .cv h2 {
+    position: static;
+    margin-bottom: 1.5rem;
+    font-size: calc(13 * var(--vw));
+  }
+  .cv__exposiciones li {
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+  }
+  .resumen h2,
+  .resumen p,
+  .resumen .seguir {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .resumen p {
+    margin-top: 1.5rem;
+  }
   .invitacion h2,
   .invitacion p,
   .invitacion .boton {
     grid-column: 1 / -1;
     grid-row: auto;
   }
-  .invitacion h2 {
+  .invitacion h2,
+  .resumen h2 {
     font-size: calc(19 * var(--vw));
   }
   .contacto__obra,
@@ -902,6 +1191,14 @@ blockquote p + p {
   .portada__pista {
     margin-top: 0.3rem;
     font-size: 1rem;
+  }
+}
+/* Los más angostos llevan el menú en dos renglones. */
+@media (max-width: 40rem) and (max-height: 34rem) and (orientation: landscape) {
+  .portada {
+    --altura: max(100svh, 22rem);
+    --alto: min(var(--altura) - 7.6rem, calc(52 * var(--vw)) / 1.469);
+    padding-top: calc(6.6rem + env(safe-area-inset-top, 0px));
   }
 }
 
